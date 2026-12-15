@@ -51,3 +51,10 @@ The TQM Attendance Management System provides a simple and organized approach to
 - Enhanced documentation
 - Clear attendance status indicators
 - Better project organization
+## Project Objectives
+
+- Simplify attendance management.
+- Improve attendance record accuracy.
+- Reduce manual attendance tracking.
+- Provide organized attendance information.
+- Improve accessibility of attendance records.
