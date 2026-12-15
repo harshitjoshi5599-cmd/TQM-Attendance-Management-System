@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Attendance Management System</title>
     <link rel="stylesheet" href="style.css">
+
     <style>
         .action-button {
             padding: 11px 18px;
@@ -67,23 +68,98 @@
         .grade-c { background: #fff0cc; color: #8a5900; }
         .grade-d { background: #ffe0e0; color: #a32121; }
 
+        /* Commit 33: Attendance Statistics Chart */
+        .statistics-chart {
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid #e1e7ef;
+            border-radius: 12px;
+            background: #f9fbfe;
+        }
+
+        .statistics-chart h3 {
+            margin-top: 0;
+            color: #173b70;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: 130px 1fr 35px;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .chart-label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .chart-track {
+            height: 18px;
+            background: #e5eaf1;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .chart-present { background: #239653; }
+        .chart-absent { background: #dc4545; }
+        .chart-low { background: #e59a24; }
+
+        .chart-value {
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .chart-note {
+            color: #526176;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 500px) {
+            .chart-row {
+                grid-template-columns: 95px 1fr 25px;
+                gap: 8px;
+            }
+
+            .chart-label {
+                font-size: 12px;
+            }
+
+            .statistics-chart {
+                padding: 12px;
+            }
+        }
+
         @media print {
             .no-print, footer { display: none !important; }
             body { background: white; }
+
             .card {
                 box-shadow: none;
                 border: 1px solid #ddd;
                 break-inside: avoid;
             }
+
             th {
                 background: #eee !important;
                 color: black !important;
             }
+
             tr[hidden] { display: none !important; }
             .report-date { color: black; }
         }
     </style>
 </head>
+
 <body>
 <header>
     <h1>Attendance Management System</h1>
@@ -100,23 +176,65 @@
                 <h3>Total Students</h3>
                 <p id="totalStudents">0</p>
             </div>
+
             <div class="summary-card">
                 <h3>Present Today</h3>
                 <p id="presentStudents">0</p>
             </div>
+
             <div class="summary-card">
                 <h3>Absent Today</h3>
                 <p id="absentStudents">0</p>
             </div>
+
             <div class="summary-card">
                 <h3>Low Attendance (&lt;75%)</h3>
                 <p id="lowAttendanceCount">0</p>
             </div>
+
             <div class="summary-card">
                 <h3>Overall Attendance Rate</h3>
                 <p id="overallAttendanceRate" class="overall-rate">0%</p>
                 <small id="attendanceTotals">0 of 0 classes attended</small>
             </div>
+        </div>
+    </section>
+
+    <!-- Commit 33: Statistics Chart -->
+    <section class="card">
+        <h2>Attendance Statistics Chart</h2>
+        <p>Visual summary of student attendance records.</p>
+
+        <div class="statistics-chart">
+            <h3>Attendance Distribution</h3>
+
+            <div class="chart-row">
+                <span class="chart-label">Present</span>
+                <div class="chart-track">
+                    <div id="presentBar" class="chart-fill chart-present"></div>
+                </div>
+                <span id="presentBarValue" class="chart-value">0</span>
+            </div>
+
+            <div class="chart-row">
+                <span class="chart-label">Absent</span>
+                <div class="chart-track">
+                    <div id="absentBar" class="chart-fill chart-absent"></div>
+                </div>
+                <span id="absentBarValue" class="chart-value">0</span>
+            </div>
+
+            <div class="chart-row">
+                <span class="chart-label">Low Attendance</span>
+                <div class="chart-track">
+                    <div id="lowBar" class="chart-fill chart-low"></div>
+                </div>
+                <span id="lowBarValue" class="chart-value">0</span>
+            </div>
+
+            <p class="chart-note">
+                Bar lengths represent the number of students in each category.
+            </p>
         </div>
     </section>
 
@@ -155,12 +273,20 @@
         </div>
 
         <div class="search-container no-print">
-            <button type="button" class="action-button" id="clearFilters">Clear Search and Filters</button>
-            <button type="button" class="action-button" id="downloadReport">Download CSV Report</button>
-            <button type="button" class="action-button" id="printReport">Print / Save as PDF</button>
+            <button type="button" class="action-button" id="clearFilters">
+                Clear Search and Filters
+            </button>
+            <button type="button" class="action-button" id="downloadReport">
+                Download CSV Report
+            </button>
+            <button type="button" class="action-button" id="printReport">
+                Print / Save as PDF
+            </button>
         </div>
 
-        <p class="results-count" id="resultsCount" aria-live="polite">Showing 0 of 0 students</p>
+        <p class="results-count" id="resultsCount" aria-live="polite">
+            Showing 0 of 0 students
+        </p>
 
         <div class="table-container">
             <table id="attendanceTable">
@@ -173,6 +299,7 @@
                         <th>Performance Grade</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     <tr>
                         <td>101</td>
@@ -181,6 +308,7 @@
                         <td class="percentage" data-present="45" data-total="50"></td>
                         <td class="performance-grade"></td>
                     </tr>
+
                     <tr>
                         <td>102</td>
                         <td>Priya Singh</td>
@@ -188,6 +316,7 @@
                         <td class="percentage" data-present="38" data-total="50"></td>
                         <td class="performance-grade"></td>
                     </tr>
+
                     <tr>
                         <td>103</td>
                         <td>Rahul Verma</td>
@@ -195,6 +324,7 @@
                         <td class="percentage" data-present="48" data-total="50"></td>
                         <td class="performance-grade"></td>
                     </tr>
+
                     <tr>
                         <td>104</td>
                         <td>Neha Joshi</td>
@@ -207,7 +337,11 @@
         </div>
 
         <p id="noResults" hidden>No matching students found.</p>
-        <p><strong>Grade guide:</strong> A = 90% or above, B = 80–89.9%, C = 75–79.9%, D = below 75%.</p>
+
+        <p>
+            <strong>Grade guide:</strong>
+            A = 90% or above, B = 80–89.9%, C = 75–79.9%, D = below 75%.
+        </p>
     </section>
 
     <section class="card">
@@ -250,6 +384,7 @@
         document.querySelectorAll(".percentage").forEach(function(cell) {
             const present = Number(cell.dataset.present);
             const total = Number(cell.dataset.total);
+
             const valid = Number.isFinite(present) &&
                 Number.isFinite(total) &&
                 total > 0 && present >= 0 && present <= total;
@@ -286,22 +421,38 @@
                 return;
             }
 
-            const percentage = Number(percentageCell.dataset.present) /
+            const percentage =
+                Number(percentageCell.dataset.present) /
                 Number(percentageCell.dataset.total) * 100;
+
             const grade = getGrade(percentage);
 
             gradeCell.innerHTML = "";
+
             const badge = document.createElement("span");
             badge.className = "grade " + grade.className;
             badge.textContent = grade.letter;
             badge.title = "Attendance: " + percentage.toFixed(1) + "%";
+
             gradeCell.appendChild(badge);
             gradeCell.className = "performance-grade";
         });
     }
 
+    function updateChartBar(barId, valueId, count, total) {
+        const bar = document.getElementById(barId);
+        const value = document.getElementById(valueId);
+
+        const width = total > 0 ? (count / total) * 100 : 0;
+
+        bar.style.width = width + "%";
+        value.textContent = count;
+        bar.setAttribute("aria-label", count + " students");
+    }
+
     function updateAttendanceSummary() {
         const rows = getRows();
+
         let present = 0;
         let absent = 0;
         let lowAttendance = 0;
@@ -335,11 +486,18 @@
         document.getElementById("presentStudents").textContent = present;
         document.getElementById("absentStudents").textContent = absent;
         document.getElementById("lowAttendanceCount").textContent = lowAttendance;
+
         document.getElementById("overallAttendanceRate").textContent =
             overallRate.toFixed(1) + "%";
+
         document.getElementById("attendanceTotals").textContent =
             totalAttendedClasses + " of " + totalPossibleClasses +
             " classes attended";
+
+        // Update visual statistics chart dynamically
+        updateChartBar("presentBar", "presentBarValue", present, rows.length);
+        updateChartBar("absentBar", "absentBarValue", absent, rows.length);
+        updateChartBar("lowBar", "lowBarValue", lowAttendance, rows.length);
     }
 
     function filterStudents() {
@@ -354,13 +512,16 @@
             const status = row.cells[2].textContent.trim().toLowerCase();
 
             const matchesText = roll.includes(term) || name.includes(term);
-            const matchesStatus = statusFilter === "all" || status === statusFilter;
+            const matchesStatus =
+                statusFilter === "all" || status === statusFilter;
 
             row.hidden = !(matchesText && matchesStatus);
+
             if (!row.hidden) visible++;
         });
 
         noResults.hidden = visible > 0;
+
         resultsCount.textContent =
             "Showing " + visible + " of " + rows.length + " students";
     }
@@ -377,11 +538,16 @@
             }
 
             if (option === "name") {
-                return a.cells[1].textContent.localeCompare(b.cells[1].textContent);
+                return a.cells[1].textContent.localeCompare(
+                    b.cells[1].textContent
+                );
             }
 
-            const aValue = parseFloat(a.querySelector(".percentage").textContent) || 0;
-            const bValue = parseFloat(b.querySelector(".percentage").textContent) || 0;
+            const aValue =
+                parseFloat(a.querySelector(".percentage").textContent) || 0;
+
+            const bValue =
+                parseFloat(b.querySelector(".percentage").textContent) || 0;
 
             return option === "percentageHigh"
                 ? bValue - aValue
@@ -427,14 +593,17 @@
         const blob = new Blob(["\uFEFF" + csv], {
             type: "text/csv;charset=utf-8;"
         });
+
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
 
         link.href = url;
         link.download = "attendance-report.csv";
+
         document.body.appendChild(link);
         link.click();
         link.remove();
+
         URL.revokeObjectURL(url);
     }
 
@@ -444,6 +613,7 @@
 
     document.getElementById("clearFilters").addEventListener("click", clearFilters);
     document.getElementById("downloadReport").addEventListener("click", downloadCSV);
+
     document.getElementById("printReport").addEventListener("click", function() {
         window.print();
     });
