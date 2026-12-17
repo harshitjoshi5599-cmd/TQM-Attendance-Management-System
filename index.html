@@ -1,639 +1,382 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance Management System</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Management System</title>
+<link rel="stylesheet" href="style.css">
 
-    <style>
-        .action-button {
-            padding: 11px 18px;
-            margin: 4px;
-            border: none;
-            border-radius: 7px;
-            background: #173b70;
-            color: white;
-            font-size: 14px;
-            cursor: pointer;
-        }
-        .action-button:hover { background: #2878c7; }
-
-        .report-date, .results-count {
-            color: #526176;
-            font-size: 14px;
-        }
-
-        .attendance-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin: 12px 0;
-        }
-
-        .legend-item {
-            padding: 7px 11px;
-            border-radius: 6px;
-            font-size: 13px;
-            background: #f0f3f8;
-        }
-
-        .legend-present { color: #176b35; }
-        .legend-absent { color: #a32121; }
-        .legend-low { color: #a85a00; }
-
-        .overall-rate {
-            font-size: 26px;
-            font-weight: bold;
-            color: #176b35;
-        }
-
-        .grade {
-            display: inline-block;
-            min-width: 28px;
-            text-align: center;
-            padding: 5px 9px;
-            border-radius: 5px;
-            font-weight: bold;
-        }
-
-        .grade-a { background: #d9f4e2; color: #176b35; }
-        .grade-b { background: #e0edff; color: #174b8a; }
-        .grade-c { background: #fff0cc; color: #8a5900; }
-        .grade-d { background: #ffe0e0; color: #a32121; }
-
-        .statistics-chart {
-            margin-top: 20px;
-            padding: 20px;
-            border: 1px solid #e1e7ef;
-            border-radius: 12px;
-            background: #f9fbfe;
-        }
-
-        .chart-row {
-            display: grid;
-            grid-template-columns: 130px 1fr 35px;
-            align-items: center;
-            gap: 12px;
-            margin: 18px 0;
-        }
-
-        .chart-track {
-            height: 18px;
-            background: #e5eaf1;
-            border-radius: 20px;
-            overflow: hidden;
-        }
-
-        .chart-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 20px;
-            transition: width 0.4s ease;
-        }
-
-        .chart-present { background: #239653; }
-        .chart-absent { background: #dc4545; }
-        .chart-low { background: #e59a24; }
-
-        .chart-value {
-            font-weight: bold;
-            text-align: right;
-        }
-
-        .status-select {
-            padding: 7px;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .status-select.present {
-            background: #d9f4e2;
-            color: #176b35;
-        }
-
-        .status-select.absent {
-            background: #ffe0e0;
-            color: #a32121;
-        }
-
-        .status-select:focus,
-        input:focus,
-        select:focus {
-            outline: 2px solid #2878c7;
-            outline-offset: 2px;
-        }
-
-        .dashboard-note {
-            padding: 12px;
-            margin-top: 15px;
-            border-radius: 7px;
-            background: #edf4ff;
-            color: #173b70;
-            font-size: 13px;
-        }
-
-        .low-attendance {
-            color: #b45309;
-            font-weight: bold;
-        }
-
-        @media(max-width: 600px) {
-            .chart-row {
-                grid-template-columns: 95px 1fr 25px;
-                gap: 8px;
-            }
-
-            .statistics-chart { padding: 12px; }
-
-            .action-button {
-                width: 100%;
-                margin: 4px 0;
-            }
-
-            .table-container { overflow-x: auto; }
-        }
-
-        @media print {
-            .no-print, footer { display: none !important; }
-            body { background: white; }
-
-            .card {
-                box-shadow: none;
-                border: 1px solid #ddd;
-                break-inside: avoid;
-            }
-
-            tr[hidden] { display: none !important; }
-
-            .status-select {
-                appearance: none;
-                border: none;
-            }
-        }
-    </style>
+<style>
+.action-button{padding:11px 18px;margin:4px;border:0;border-radius:7px;background:#173b70;color:white;font-size:14px;cursor:pointer}
+.action-button:hover{background:#2878c7}
+.report-date,.results-count{color:#526176;font-size:14px}
+.attendance-legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.legend-item{padding:7px 11px;border-radius:6px;font-size:13px;background:#f0f3f8}
+.legend-present{color:#176b35}.legend-absent{color:#a32121}.legend-low{color:#a85a00}
+.overall-rate{font-size:26px;font-weight:bold;color:#176b35}
+.grade{display:inline-block;min-width:28px;text-align:center;padding:5px 9px;border-radius:5px;font-weight:bold}
+.grade-a{background:#d9f4e2;color:#176b35}.grade-b{background:#e0edff;color:#174b8a}
+.grade-c{background:#fff0cc;color:#8a5900}.grade-d{background:#ffe0e0;color:#a32121}
+.statistics-chart{margin-top:20px;padding:20px;border:1px solid #e1e7ef;border-radius:12px;background:#f9fbfe}
+.chart-row{display:grid;grid-template-columns:130px 1fr 35px;align-items:center;gap:12px;margin:18px 0}
+.chart-track{height:18px;background:#e5eaf1;border-radius:20px;overflow:hidden}
+.chart-fill{height:100%;width:0%;border-radius:20px;transition:width .4s ease}
+.chart-present{background:#239653}.chart-absent{background:#dc4545}.chart-low{background:#e59a24}
+.chart-value{font-weight:bold;text-align:right}
+.status-select{padding:7px;border-radius:6px;border:1px solid #cbd5e1;font-weight:bold;cursor:pointer}
+.status-select.present{background:#d9f4e2;color:#176b35}
+.status-select.absent{background:#ffe0e0;color:#a32121}
+.status-select:focus,input:focus,select:focus{outline:2px solid #2878c7;outline-offset:2px}
+.dashboard-note{padding:12px;margin-top:15px;border-radius:7px;background:#edf4ff;color:#173b70;font-size:13px}
+.low-attendance{color:#b45309;font-weight:bold}
+@media(max-width:600px){
+.chart-row{grid-template-columns:95px 1fr 25px;gap:8px}
+.statistics-chart{padding:12px}
+.action-button{width:100%;margin:4px 0}
+.table-container{overflow-x:auto}
+}
+@media print{
+.no-print,footer{display:none!important}
+body{background:white}
+.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+tr[hidden]{display:none!important}
+.status-select{appearance:none;border:none}
+}
+</style>
 </head>
 
 <body>
-
 <header>
-    <h1>Attendance Management System</h1>
-    <p>TQM Project | Harshit Joshi</p>
+<h1>Attendance Management System</h1>
+<p>TQM Project | Harshit Joshi</p>
 </header>
 
 <main>
+<section class="card">
+<h2>Attendance Overview</h2>
+<p class="report-date">Report Date: <strong id="reportDate">Loading...</strong></p>
+<div class="attendance-summary">
+<div class="summary-card"><h3>Total Students</h3><p id="totalStudents">0</p></div>
+<div class="summary-card"><h3>Present Today</h3><p id="presentStudents">0</p></div>
+<div class="summary-card"><h3>Absent Today</h3><p id="absentStudents">0</p></div>
+<div class="summary-card"><h3>Low Attendance</h3><p id="lowAttendanceCount">0</p></div>
+<div class="summary-card"><h3>Overall Attendance Rate</h3><p id="overallAttendanceRate" class="overall-rate">0%</p><small id="attendanceTotals">0 of 0 classes attended</small></div>
+</div>
+</section>
 
-    <section class="card">
-        <h2>Attendance Overview</h2>
-        <p class="report-date">
-            Report Date: <strong id="reportDate">Loading...</strong>
-        </p>
+<section class="card">
+<h2>Attendance Statistics Chart</h2>
+<div class="statistics-chart">
+<h3>Attendance Distribution</h3>
+<div class="chart-row"><span>Present</span><div class="chart-track"><div id="presentBar" class="chart-fill chart-present"></div></div><span id="presentBarValue" class="chart-value">0</span></div>
+<div class="chart-row"><span>Absent</span><div class="chart-track"><div id="absentBar" class="chart-fill chart-absent"></div></div><span id="absentBarValue" class="chart-value">0</span></div>
+<div class="chart-row"><span>Low Attendance</span><div class="chart-track"><div id="lowBar" class="chart-fill chart-low"></div></div><span id="lowBarValue" class="chart-value">0</span></div>
+<p>Chart updates automatically when attendance changes.</p>
+</div>
+</section>
 
-        <div class="attendance-summary">
-            <div class="summary-card">
-                <h3>Total Students</h3>
-                <p id="totalStudents">0</p>
-            </div>
-            <div class="summary-card">
-                <h3>Present Today</h3>
-                <p id="presentStudents">0</p>
-            </div>
-            <div class="summary-card">
-                <h3>Absent Today</h3>
-                <p id="absentStudents">0</p>
-            </div>
-            <div class="summary-card">
-                <h3>Low Attendance</h3>
-                <p id="lowAttendanceCount">0</p>
-            </div>
-            <div class="summary-card">
-                <h3>Overall Attendance Rate</h3>
-                <p id="overallAttendanceRate" class="overall-rate">0%</p>
-                <small id="attendanceTotals">0 of 0 classes attended</small>
-            </div>
-        </div>
-    </section>
+<section class="card">
+<h2>Attendance Records</h2>
+<div class="attendance-legend">
+<span class="legend-item legend-present">Present</span>
+<span class="legend-item legend-absent">Absent</span>
+<span class="legend-item legend-low">Low Attendance: Below 75%</span>
+</div>
 
-    <section class="card">
-        <h2>Attendance Statistics Chart</h2>
+<div class="search-container no-print">
+<label for="studentSearch">Search Student</label>
+<input type="text" id="studentSearch" placeholder="Enter name or roll number...">
+</div>
+<div class="search-container no-print">
+<label for="attendanceFilter">Filter by Status</label>
+<select id="attendanceFilter">
+<option value="all">All Students</option>
+<option value="present">Present Only</option>
+<option value="absent">Absent Only</option>
+</select>
+</div>
+<div class="search-container no-print">
+<label for="sortRecords">Sort Records</label>
+<select id="sortRecords">
+<option value="roll">Roll Number</option>
+<option value="name">Name A-Z</option>
+<option value="percentageHigh">Attendance High-Low</option>
+<option value="percentageLow">Attendance Low-High</option>
+</select>
+</div>
+<div class="search-container no-print">
+<button class="action-button" id="clearFilters">Clear Filters</button>
+<button class="action-button" id="downloadReport">Download CSV</button>
+<button class="action-button" id="printReport">Print / Save PDF</button>
+</div>
+<p class="results-count" id="resultsCount" aria-live="polite">Showing 0 students</p>
+<div class="table-container">
+<table id="attendanceTable">
+<thead><tr><th>Roll Number</th><th>Student Name</th><th>Attendance Status</th><th>Attendance Percentage</th><th>Performance Grade</th></tr></thead>
+<tbody id="studentRows"></tbody>
+</table>
+</div>
+<p id="noResults" hidden>No matching students found.</p>
+<p><strong>Grade Guide:</strong> A = 90%+, B = 80-89%, C = 75-79%, D = Below 75%.</p>
+<div class="dashboard-note">Attendance changes are saved automatically in this browser using LocalStorage.</div>
+</section>
 
-        <div class="statistics-chart">
-            <h3>Attendance Distribution</h3>
-
-            <div class="chart-row">
-                <span>Present</span>
-                <div class="chart-track">
-                    <div id="presentBar" class="chart-fill chart-present"></div>
-                </div>
-                <span id="presentBarValue" class="chart-value">0</span>
-            </div>
-
-            <div class="chart-row">
-                <span>Absent</span>
-                <div class="chart-track">
-                    <div id="absentBar" class="chart-fill chart-absent"></div>
-                </div>
-                <span id="absentBarValue" class="chart-value">0</span>
-            </div>
-
-            <div class="chart-row">
-                <span>Low Attendance</span>
-                <div class="chart-track">
-                    <div id="lowBar" class="chart-fill chart-low"></div>
-                </div>
-                <span id="lowBarValue" class="chart-value">0</span>
-            </div>
-
-            <p>Chart updates automatically when attendance changes.</p>
-        </div>
-    </section>
-
-    <section class="card">
-        <h2>Attendance Records</h2>
-
-        <div class="attendance-legend">
-            <span class="legend-item legend-present">Present</span>
-            <span class="legend-item legend-absent">Absent</span>
-            <span class="legend-item legend-low">Low Attendance: Below 75%</span>
-        </div>
-
-        <div class="search-container no-print">
-            <label for="studentSearch">Search Student</label>
-            <input type="text" id="studentSearch"
-                   placeholder="Enter name or roll number...">
-        </div>
-
-        <div class="search-container no-print">
-            <label for="attendanceFilter">Filter by Status</label>
-            <select id="attendanceFilter">
-                <option value="all">All Students</option>
-                <option value="present">Present Only</option>
-                <option value="absent">Absent Only</option>
-            </select>
-        </div>
-
-        <div class="search-container no-print">
-            <label for="sortRecords">Sort Records</label>
-            <select id="sortRecords">
-                <option value="roll">Roll Number</option>
-                <option value="name">Name A-Z</option>
-                <option value="percentageHigh">Attendance High-Low</option>
-                <option value="percentageLow">Attendance Low-High</option>
-            </select>
-        </div>
-
-        <div class="search-container no-print">
-            <button class="action-button" id="clearFilters">Clear Filters</button>
-            <button class="action-button" id="downloadReport">Download CSV</button>
-            <button class="action-button" id="printReport">Print / Save PDF</button>
-        </div>
-
-        <p class="results-count" id="resultsCount" aria-live="polite">
-            Showing 0 students
-        </p>
-
-        <div class="table-container">
-            <table id="attendanceTable">
-                <thead>
-                    <tr>
-                        <th>Roll Number</th>
-                        <th>Student Name</th>
-                        <th>Attendance Status</th>
-                        <th>Attendance Percentage</th>
-                        <th>Performance Grade</th>
-                    </tr>
-                </thead>
-
-                <tbody id="studentRows"></tbody>
-            </table>
-        </div>
-
-        <p id="noResults" hidden>No matching students found.</p>
-
-        <p>
-            <strong>Grade Guide:</strong>
-            A = 90%+, B = 80-89%, C = 75-79%, D = Below 75%.
-        </p>
-
-        <div class="dashboard-note">
-            You can change a student's attendance status directly from the table.
-            Dashboard statistics will update automatically.
-        </div>
-    </section>
-
-    <section class="card">
-        <h2>Project Objectives</h2>
-        <ul>
-            <li>Maintain student attendance records.</li>
-            <li>Make attendance information easy to access.</li>
-            <li>Improve attendance tracking efficiency.</li>
-            <li>Support quality improvement through better record management.</li>
-            <li>Monitor student attendance and performance.</li>
-        </ul>
-    </section>
-
+<section class="card">
+<h2>Project Objectives</h2>
+<ul>
+<li>Maintain student attendance records.</li>
+<li>Make attendance information easy to access.</li>
+<li>Improve attendance tracking efficiency.</li>
+<li>Support quality improvement through better record management.</li>
+<li>Monitor student attendance and performance.</li>
+</ul>
+</section>
 </main>
 
-<footer>
-    <p>Attendance Management System | TQM Project</p>
-</footer>
+<footer><p>Attendance Management System | TQM Project</p></footer>
 
 <script>
-const students = [
-    {roll:101, name:"Aarav Sharma", status:"present", present:45, total:50},
-    {roll:102, name:"Priya Singh", status:"absent", present:38, total:50},
-    {roll:103, name:"Rahul Verma", status:"present", present:48, total:50},
-    {roll:104, name:"Neha Joshi", status:"present", present:42, total:50},
-    {roll:105, name:"Arjun Mehta", status:"present", present:46, total:50},
-    {roll:106, name:"Ananya Gupta", status:"present", present:44, total:50},
-    {roll:107, name:"Rohan Kumar", status:"absent", present:35, total:50},
-    {roll:108, name:"Sneha Patel", status:"present", present:47, total:50},
-    {roll:109, name:"Vikram Yadav", status:"present", present:39, total:50},
-    {roll:110, name:"Kavya Sharma", status:"absent", present:36, total:50},
-    {roll:111, name:"Aditya Mishra", status:"present", present:43, total:50},
-    {roll:112, name:"Isha Agarwal", status:"present", present:49, total:50},
-    {roll:113, name:"Karan Singh", status:"absent", present:32, total:50},
-    {roll:114, name:"Pooja Verma", status:"present", present:41, total:50},
-    {roll:115, name:"Mohit Joshi", status:"present", present:37, total:50},
-    {roll:116, name:"Simran Kaur", status:"absent", present:34, total:50},
-    {roll:117, name:"Aman Gupta", status:"present", present:45, total:50},
-    {roll:118, name:"Riya Kapoor", status:"present", present:40, total:50},
-    {roll:119, name:"Deepak Rawat", status:"absent", present:30, total:50},
-    {roll:120, name:"Meera Nair", status:"present", present:46, total:50},
-    {roll:121, name:"Sahil Chauhan", status:"present", present:42, total:50},
-    {roll:122, name:"Nisha Pandey", status:"absent", present:33, total:50},
-    {roll:123, name:"Varun Malhotra", status:"present", present:48, total:50},
-    {roll:124, name:"Tanya Arora", status:"present", present:44, total:50},
-    {roll:125, name:"Yash Thakur", status:"absent", present:29, total:50}
+const students=[
+{roll:101,name:"Aarav Sharma",status:"present",present:45,total:50},
+{roll:102,name:"Priya Singh",status:"absent",present:38,total:50},
+{roll:103,name:"Rahul Verma",status:"present",present:48,total:50},
+{roll:104,name:"Neha Joshi",status:"present",present:42,total:50},
+{roll:105,name:"Arjun Mehta",status:"present",present:46,total:50},
+{roll:106,name:"Ananya Gupta",status:"present",present:44,total:50},
+{roll:107,name:"Rohan Kumar",status:"absent",present:35,total:50},
+{roll:108,name:"Sneha Patel",status:"present",present:47,total:50},
+{roll:109,name:"Vikram Yadav",status:"present",present:39,total:50},
+{roll:110,name:"Kavya Sharma",status:"absent",present:36,total:50},
+{roll:111,name:"Aditya Mishra",status:"present",present:43,total:50},
+{roll:112,name:"Isha Agarwal",status:"present",present:49,total:50},
+{roll:113,name:"Karan Singh",status:"absent",present:32,total:50},
+{roll:114,name:"Pooja Verma",status:"present",present:41,total:50},
+{roll:115,name:"Mohit Joshi",status:"present",present:37,total:50},
+{roll:116,name:"Simran Kaur",status:"absent",present:34,total:50},
+{roll:117,name:"Aman Gupta",status:"present",present:45,total:50},
+{roll:118,name:"Riya Kapoor",status:"present",present:40,total:50},
+{roll:119,name:"Deepak Rawat",status:"absent",present:30,total:50},
+{roll:120,name:"Meera Nair",status:"present",present:46,total:50},
+{roll:121,name:"Sahil Chauhan",status:"present",present:42,total:50},
+{roll:122,name:"Nisha Pandey",status:"absent",present:33,total:50},
+{roll:123,name:"Varun Malhotra",status:"present",present:48,total:50},
+{roll:124,name:"Tanya Arora",status:"present",present:44,total:50},
+{roll:125,name:"Yash Thakur",status:"absent",present:29,total:50}
 ];
 
-const studentSearch = document.getElementById("studentSearch");
-const attendanceFilter = document.getElementById("attendanceFilter");
-const sortRecords = document.getElementById("sortRecords");
-const tableBody = document.getElementById("studentRows");
-const noResults = document.getElementById("noResults");
-const resultsCount = document.getElementById("resultsCount");
+const STORAGE_KEY="tqmAttendanceData";
+const studentSearch=document.getElementById("studentSearch");
+const attendanceFilter=document.getElementById("attendanceFilter");
+const sortRecords=document.getElementById("sortRecords");
+const tableBody=document.getElementById("studentRows");
+const noResults=document.getElementById("noResults");
+const resultsCount=document.getElementById("resultsCount");
 
-function renderStudents() {
-    tableBody.innerHTML = students.map(student => `
-        <tr>
-            <td>${student.roll}</td>
-            <td>${student.name}</td>
-            <td>
-                <select class="status-select ${student.status}"
-                    aria-label="${student.name} attendance status">
-                    <option value="present" ${student.status === "present" ? "selected" : ""}>Present</option>
-                    <option value="absent" ${student.status === "absent" ? "selected" : ""}>Absent</option>
-                </select>
-            </td>
-            <td class="percentage"
-                data-present="${student.present}"
-                data-total="${student.total}"></td>
-            <td class="performance-grade"></td>
-        </tr>
-    `).join("");
+function getRows(){return Array.from(tableBody.querySelectorAll("tr"));}
+function getStatus(row){return row.querySelector(".status-select").value;}
+
+function saveAttendance(){
+try{
+const data={};
+getRows().forEach(row=>{
+data[row.cells[0].textContent.trim()]=getStatus(row);
+});
+localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+}catch(error){
+console.error("Unable to save attendance:",error);
+}
 }
 
-function getRows() {
-    return Array.from(tableBody.querySelectorAll("tr"));
+function loadAttendance(){
+try{
+const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+if(!saved||typeof saved!=="object"||Array.isArray(saved))return;
+students.forEach(student=>{
+if(saved[student.roll]==="present"||saved[student.roll]==="absent"){
+student.status=saved[student.roll];
+}
+});
+}catch(error){
+console.error("Unable to load attendance:",error);
+}
 }
 
-function getStatus(row) {
-    return row.querySelector(".status-select").value;
+function renderStudents(){
+tableBody.innerHTML=students.map(student=>`
+<tr>
+<td>${student.roll}</td>
+<td>${student.name}</td>
+<td>
+<select class="status-select ${student.status}" aria-label="${student.name} attendance status">
+<option value="present" ${student.status==="present"?"selected":""}>Present</option>
+<option value="absent" ${student.status==="absent"?"selected":""}>Absent</option>
+</select>
+</td>
+<td class="percentage" data-present="${student.present}" data-total="${student.total}"></td>
+<td class="performance-grade"></td>
+</tr>`).join("");
 }
 
-function displayReportDate() {
-    document.getElementById("reportDate").textContent =
-        new Date().toLocaleDateString("en-IN", {
-            day:"2-digit", month:"long", year:"numeric"
-        });
+function displayReportDate(){
+document.getElementById("reportDate").textContent=new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
 }
 
-function calculatePercentages() {
-    document.querySelectorAll(".percentage").forEach(cell => {
-        const present = Number(cell.dataset.present);
-        const total = Number(cell.dataset.total);
-
-        if (!Number.isFinite(present) || !Number.isFinite(total) ||
-            total <= 0 || present < 0 || present > total) {
-            cell.textContent = "Invalid data";
-            cell.dataset.valid = "false";
-            return;
-        }
-
-        const percentage = present / total * 100;
-        cell.textContent = percentage.toFixed(1) + "%";
-        cell.dataset.valid = "true";
-        cell.classList.toggle("low-attendance", percentage < 75);
-    });
+function calculatePercentages(){
+document.querySelectorAll(".percentage").forEach(cell=>{
+const p=Number(cell.dataset.present),t=Number(cell.dataset.total);
+if(!Number.isFinite(p)||!Number.isFinite(t)||t<=0||p<0||p>t){
+cell.textContent="Invalid data";cell.dataset.valid="false";return;
+}
+cell.textContent=(p/t*100).toFixed(1)+"%";
+cell.dataset.valid="true";
+cell.classList.toggle("low-attendance",p/t*100<75);
+});
 }
 
-function updateGrades() {
-    getRows().forEach(row => {
-        const cell = row.querySelector(".percentage");
-        const gradeCell = row.querySelector(".performance-grade");
-
-        if (cell.dataset.valid !== "true") {
-            gradeCell.textContent = "N/A";
-            return;
-        }
-
-        const percentage =
-            Number(cell.dataset.present) / Number(cell.dataset.total) * 100;
-
-        let grade = "D";
-        let className = "grade-d";
-
-        if (percentage >= 90) {
-            grade = "A"; className = "grade-a";
-        } else if (percentage >= 80) {
-            grade = "B"; className = "grade-b";
-        } else if (percentage >= 75) {
-            grade = "C"; className = "grade-c";
-        }
-
-        const badge = document.createElement("span");
-        badge.className = "grade " + className;
-        badge.textContent = grade;
-        gradeCell.replaceChildren(badge);
-    });
+function updateGrades(){
+getRows().forEach(row=>{
+const cell=row.querySelector(".percentage");
+const gradeCell=row.querySelector(".performance-grade");
+if(cell.dataset.valid!=="true"){gradeCell.textContent="N/A";return;}
+const percentage=Number(cell.dataset.present)/Number(cell.dataset.total)*100;
+let grade="D",className="grade-d";
+if(percentage>=90){grade="A";className="grade-a";}
+else if(percentage>=80){grade="B";className="grade-b";}
+else if(percentage>=75){grade="C";className="grade-c";}
+const badge=document.createElement("span");
+badge.className="grade "+className;
+badge.textContent=grade;
+gradeCell.replaceChildren(badge);
+});
 }
 
-function updateStatusColors() {
-    getRows().forEach(row => {
-        const select = row.querySelector(".status-select");
-        select.classList.toggle("present", select.value === "present");
-        select.classList.toggle("absent", select.value === "absent");
-    });
+function updateStatusColors(){
+getRows().forEach(row=>{
+const select=row.querySelector(".status-select");
+select.classList.toggle("present",select.value==="present");
+select.classList.toggle("absent",select.value==="absent");
+});
 }
 
-function updateChartBar(barId, valueId, count, total) {
-    const percentage = total > 0 ? count / total * 100 : 0;
-    document.getElementById(barId).style.width = percentage + "%";
-    document.getElementById(valueId).textContent = count;
+function updateChartBar(barId,valueId,count,total){
+document.getElementById(barId).style.width=(total>0?count/total*100:0)+"%";
+document.getElementById(valueId).textContent=count;
 }
 
-function updateDashboard() {
-    const rows = getRows();
-    let present = 0, absent = 0, low = 0;
-    let attended = 0, possible = 0;
-
-    rows.forEach(row => {
-        const status = getStatus(row);
-        const cell = row.querySelector(".percentage");
-
-        if (status === "present") present++;
-        if (status === "absent") absent++;
-
-        if (cell.dataset.valid === "true") {
-            const p = Number(cell.dataset.present);
-            const t = Number(cell.dataset.total);
-            attended += p;
-            possible += t;
-            if (p / t * 100 < 75) low++;
-        }
-    });
-
-    const overall = possible > 0 ? attended / possible * 100 : 0;
-
-    document.getElementById("totalStudents").textContent = rows.length;
-    document.getElementById("presentStudents").textContent = present;
-    document.getElementById("absentStudents").textContent = absent;
-    document.getElementById("lowAttendanceCount").textContent = low;
-    document.getElementById("overallAttendanceRate").textContent =
-        overall.toFixed(1) + "%";
-    document.getElementById("attendanceTotals").textContent =
-        attended + " of " + possible + " classes attended";
-
-    updateChartBar("presentBar", "presentBarValue", present, rows.length);
-    updateChartBar("absentBar", "absentBarValue", absent, rows.length);
-    updateChartBar("lowBar", "lowBarValue", low, rows.length);
+function updateDashboard(){
+const rows=getRows();
+let present=0,absent=0,low=0,attended=0,possible=0;
+rows.forEach(row=>{
+const status=getStatus(row);
+const cell=row.querySelector(".percentage");
+if(status==="present")present++;
+if(status==="absent")absent++;
+if(cell.dataset.valid==="true"){
+const p=Number(cell.dataset.present),t=Number(cell.dataset.total);
+attended+=p;possible+=t;
+if(p/t*100<75)low++;
+}
+});
+const overall=possible>0?attended/possible*100:0;
+document.getElementById("totalStudents").textContent=rows.length;
+document.getElementById("presentStudents").textContent=present;
+document.getElementById("absentStudents").textContent=absent;
+document.getElementById("lowAttendanceCount").textContent=low;
+document.getElementById("overallAttendanceRate").textContent=overall.toFixed(1)+"%";
+document.getElementById("attendanceTotals").textContent=attended+" of "+possible+" classes attended";
+updateChartBar("presentBar","presentBarValue",present,rows.length);
+updateChartBar("absentBar","absentBarValue",absent,rows.length);
+updateChartBar("lowBar","lowBarValue",low,rows.length);
 }
 
-function filterStudents() {
-    const term = studentSearch.value.trim().toLowerCase();
-    const filter = attendanceFilter.value;
-    let visible = 0;
-
-    getRows().forEach(row => {
-        const roll = row.cells[0].textContent.toLowerCase();
-        const name = row.cells[1].textContent.toLowerCase();
-        const status = getStatus(row);
-
-        const matchesSearch = roll.includes(term) || name.includes(term);
-        const matchesStatus = filter === "all" || filter === status;
-
-        row.hidden = !(matchesSearch && matchesStatus);
-        if (!row.hidden) visible++;
-    });
-
-    noResults.hidden = visible !== 0;
-    resultsCount.textContent =
-        "Showing " + visible + " of " + getRows().length + " students";
+function filterStudents(){
+const term=studentSearch.value.trim().toLowerCase();
+const filter=attendanceFilter.value;
+let visible=0;
+getRows().forEach(row=>{
+const roll=row.cells[0].textContent.toLowerCase();
+const name=row.cells[1].textContent.toLowerCase();
+const status=getStatus(row);
+const matchesSearch=roll.includes(term)||name.includes(term);
+const matchesStatus=filter==="all"||filter===status;
+row.hidden=!(matchesSearch&&matchesStatus);
+if(!row.hidden)visible++;
+});
+noResults.hidden=visible!==0;
+resultsCount.textContent="Showing "+visible+" of "+getRows().length+" students";
 }
 
-function applySort() {
-    const rows = getRows();
-
-    rows.sort((a, b) => {
-        const option = sortRecords.value;
-
-        if (option === "roll") {
-            return Number(a.cells[0].textContent) -
-                   Number(b.cells[0].textContent);
-        }
-
-        if (option === "name") {
-            return a.cells[1].textContent.localeCompare(b.cells[1].textContent);
-        }
-
-        const aValue = Number(a.querySelector(".percentage").dataset.present) /
-                       Number(a.querySelector(".percentage").dataset.total);
-        const bValue = Number(b.querySelector(".percentage").dataset.present) /
-                       Number(b.querySelector(".percentage").dataset.total);
-
-        return option === "percentageHigh"
-            ? bValue - aValue : aValue - bValue;
-    });
-
-    rows.forEach(row => tableBody.appendChild(row));
-    filterStudents();
+function applySort(){
+const rows=getRows();
+rows.sort((a,b)=>{
+const option=sortRecords.value;
+if(option==="roll")return Number(a.cells[0].textContent)-Number(b.cells[0].textContent);
+if(option==="name")return a.cells[1].textContent.localeCompare(b.cells[1].textContent);
+const av=Number(a.querySelector(".percentage").dataset.present)/Number(a.querySelector(".percentage").dataset.total);
+const bv=Number(b.querySelector(".percentage").dataset.present)/Number(b.querySelector(".percentage").dataset.total);
+return option==="percentageHigh"?bv-av:av-bv;
+});
+rows.forEach(row=>tableBody.appendChild(row));
+filterStudents();
 }
 
-function refreshDashboard() {
-    updateStatusColors();
-    updateDashboard();
-    filterStudents();
+function refreshDashboard(){
+updateStatusColors();
+updateDashboard();
+filterStudents();
 }
 
-function clearFilters() {
-    studentSearch.value = "";
-    attendanceFilter.value = "all";
-    sortRecords.value = "roll";
-    applySort();
+function clearFilters(){
+studentSearch.value="";
+attendanceFilter.value="all";
+sortRecords.value="roll";
+applySort();
 }
 
-function downloadCSV() {
-    const data = [
-        ["Report Date", document.getElementById("reportDate").textContent],
-        ["Overall Attendance",
-         document.getElementById("overallAttendanceRate").textContent],
-        [],
-        ["Roll Number", "Student Name", "Status",
-         "Attendance Percentage", "Performance Grade"]
-    ];
-
-    getRows().forEach(row => {
-        data.push([
-            row.cells[0].textContent.trim(),
-            row.cells[1].textContent.trim(),
-            getStatus(row),
-            row.querySelector(".percentage").textContent,
-            row.querySelector(".performance-grade").textContent
-        ]);
-    });
-
-    const csv = data.map(row =>
-        row.map(value =>
-            '"' + String(value ?? "").replace(/"/g, '""') + '"'
-        ).join(",")
-    ).join("\r\n");
-
-    const blob = new Blob(["\uFEFF" + csv], {
-        type:"text/csv;charset=utf-8;"
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "attendance-report.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+function downloadCSV(){
+const data=[
+["Report Date",document.getElementById("reportDate").textContent],
+["Overall Attendance",document.getElementById("overallAttendanceRate").textContent],
+[],
+["Roll Number","Student Name","Status","Attendance Percentage","Performance Grade"]
+];
+getRows().forEach(row=>{
+data.push([
+row.cells[0].textContent.trim(),
+row.cells[1].textContent.trim(),
+getStatus(row),
+row.querySelector(".percentage").textContent,
+row.querySelector(".performance-grade").textContent
+]);
+});
+const csv=data.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="attendance-report.csv";
+document.body.appendChild(link);
+link.click();
+link.remove();
+URL.revokeObjectURL(url);
 }
 
-studentSearch.addEventListener("input", filterStudents);
-attendanceFilter.addEventListener("change", filterStudents);
-sortRecords.addEventListener("change", applySort);
+studentSearch.addEventListener("input",filterStudents);
+attendanceFilter.addEventListener("change",filterStudents);
+sortRecords.addEventListener("change",applySort);
+document.getElementById("clearFilters").addEventListener("click",clearFilters);
+document.getElementById("downloadReport").addEventListener("click",downloadCSV);
+document.getElementById("printReport").addEventListener("click",()=>window.print());
 
-document.getElementById("clearFilters")
-    .addEventListener("click", clearFilters);
-
-document.getElementById("downloadReport")
-    .addEventListener("click", downloadCSV);
-
-document.getElementById("printReport")
-    .addEventListener("click", () => window.print());
-
-tableBody.addEventListener("change", event => {
-    if (event.target.classList.contains("status-select")) {
-        refreshDashboard();
-    }
+tableBody.addEventListener("change",event=>{
+if(event.target.classList.contains("status-select")){
+saveAttendance();
+refreshDashboard();
+}
 });
 
+renderStudents();
+loadAttendance();
 renderStudents();
 displayReportDate();
 calculatePercentages();
@@ -642,6 +385,5 @@ updateStatusColors();
 updateDashboard();
 filterStudents();
 </script>
-
 </body>
 </html>
