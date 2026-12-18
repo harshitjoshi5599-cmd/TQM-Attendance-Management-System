@@ -88,6 +88,28 @@ td{color:var(--text)}
 .legend-yellow{background:#e5a12c}
 .legend-red{background:#e05252}
 
+/* Commit 61: Advanced dashboard */
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:15px}
+.insight-card{padding:19px;border:1px solid var(--border);background:var(--bg);border-radius:11px;min-width:0}
+.insight-card .insight-label{display:block;font-size:13px;color:var(--muted);font-weight:bold;margin-bottom:10px}
+.insight-card strong{display:block;font-size:21px;overflow-wrap:anywhere}
+.insight-card small{display:block;color:var(--muted);margin-top:7px;line-height:1.5}
+.insight-icon{font-size:23px;margin-bottom:10px}
+.performance-status{display:inline-block;padding:6px 11px;border-radius:20px;font-size:13px;font-weight:bold;margin-top:9px}
+.performance-excellent{background:#dcfce7;color:#166534}
+.performance-good{background:#dbeafe;color:#1e40af}
+.performance-average{background:#fef3c7;color:#92400e}
+.performance-needs-work{background:#fee2e2;color:#991b1b}
+body.dark-mode .performance-excellent{background:#16452d;color:#86efac}
+body.dark-mode .performance-good{background:#1e3a5f;color:#93c5fd}
+body.dark-mode .performance-average{background:#59451b;color:#fcd34d}
+body.dark-mode .performance-needs-work{background:#572b30;color:#fca5a5}
+.insights-list{list-style:none;padding:0;margin:15px 0 0}
+.insights-list li{padding:13px 15px;margin:9px 0;background:var(--bg);border:1px solid var(--border);border-radius:8px;line-height:1.5}
+.insight-highlight{font-weight:bold;color:var(--text)}
+.dashboard-subtitle{color:var(--muted);font-size:14px;line-height:1.6}
+.insight-empty{color:var(--muted);padding:14px;background:var(--bg);border-radius:8px}
+
 .note,.muted{color:var(--muted)}
 .objectives li{margin:10px 0}
 .edit-panel{display:none;border:1px solid var(--border);background:var(--bg);padding:18px;border-radius:10px;margin-top:18px}
@@ -117,6 +139,7 @@ footer{text-align:center;color:var(--muted);padding:15px}
     .form-grid{grid-template-columns:1fr}
     .profile-header{align-items:flex-start;flex-direction:column}
     .attendance-legend{gap:10px}
+    .insight-grid{grid-template-columns:1fr}
 }
 @media print{
     body{background:white!important;color:black!important}
@@ -151,6 +174,51 @@ footer{text-align:center;color:var(--muted);padding:15px}
         <div class="stat-card"><h3>Low Attendance</h3><p id="lowCount">0</p></div>
         <div class="stat-card"><h3>Overall Attendance</h3><p id="overallRate">0%</p></div>
     </div>
+</section>
+
+<!-- Commit 61: Advanced Dashboard and Performance Insights -->
+<section class="section">
+    <h2>📊 Advanced Performance Dashboard</h2>
+    <p class="dashboard-subtitle">
+        Class-wide performance indicators, student highlights and automatic attendance insights.
+    </p>
+
+    <div class="insight-grid">
+        <div class="insight-card">
+            <div class="insight-icon">⭐</div>
+            <span class="insight-label">Excellent Attendance</span>
+            <strong id="excellentStudents">0</strong>
+            <small>Students with attendance of 90% or above</small>
+        </div>
+
+        <div class="insight-card">
+            <div class="insight-icon">🏆</div>
+            <span class="insight-label">Highest Attendance</span>
+            <strong id="topStudent">-</strong>
+            <small id="topStudentDetail">No student data available</small>
+        </div>
+
+        <div class="insight-card">
+            <div class="insight-icon">📉</div>
+            <span class="insight-label">Lowest Attendance</span>
+            <strong id="lowestStudent">-</strong>
+            <small id="lowestStudentDetail">No student data available</small>
+        </div>
+
+        <div class="insight-card">
+            <div class="insight-icon">🎯</div>
+            <span class="insight-label">Class Performance</span>
+            <strong id="classPerformance">-</strong>
+            <span id="performanceBadge" class="performance-status performance-average">Awaiting data</span>
+            <small id="performanceDetail">Overall class attendance performance</small>
+        </div>
+    </div>
+
+    <h3>💡 Performance Insights</h3>
+    <ul class="insights-list" id="performanceInsights">
+        <li>Performance insights will appear here.</li>
+    </ul>
+    <p class="note">These insights are calculated from all registered students and their attendance percentages.</p>
 </section>
 
 <section class="section">
@@ -347,6 +415,9 @@ footer{text-align:center;color:var(--muted);padding:15px}
         <li>View individual student profiles and attendance history.</li>
         <li>Display visual attendance progress indicators.</li>
         <li>Highlight attendance performance using color-coded progress bars.</li>
+        <li>Display advanced class performance indicators.</li>
+        <li>Identify students with the highest and lowest attendance.</li>
+        <li>Generate automatic attendance performance insights.</li>
     </ul>
 </section>
 
@@ -419,6 +490,8 @@ function loadStudents() {
                     attendance:Math.min(100,Math.max(0,Number(student.attendance))),
                     status:student.status === "present" ? "present" : "absent"
                 }));
+            } else {
+                students = [];
             }
         }
     } catch(error) {
@@ -564,7 +637,6 @@ function renderStudents() {
         const nameCell = document.createElement("td");
         nameCell.textContent = student.name;
 
-        /* Build visual attendance percentage cell */
         const attendanceCell = document.createElement("td");
         attendanceCell.className = "attendance-cell";
 
@@ -653,11 +725,14 @@ function renderStudents() {
     updateDashboard();
 }
 
+/* Commit 61: Advanced dashboard calculations */
 function updateDashboard() {
     const total = students.length;
     const present = students.filter(s => s.status==="present").length;
     const absent = total-present;
     const low = students.filter(s => s.attendance<75).length;
+    const excellent = students.filter(s => s.attendance>=90).length;
+
     const average = total
         ? students.reduce((sum,s) => sum+s.attendance,0)/total
         : 0;
@@ -679,6 +754,115 @@ function updateDashboard() {
     document.getElementById("presentPercent").textContent = presentRate.toFixed(1)+"%";
     document.getElementById("absentPercent").textContent = absentRate.toFixed(1)+"%";
     document.getElementById("lowPercent").textContent = lowRate.toFixed(1)+"%";
+
+    updatePerformanceInsights(average,excellent,low);
+}
+
+function updatePerformanceInsights(average,excellent,low) {
+    const excellentElement = document.getElementById("excellentStudents");
+    const topElement = document.getElementById("topStudent");
+    const topDetail = document.getElementById("topStudentDetail");
+    const lowestElement = document.getElementById("lowestStudent");
+    const lowestDetail = document.getElementById("lowestStudentDetail");
+    const performanceElement = document.getElementById("classPerformance");
+    const badge = document.getElementById("performanceBadge");
+    const detail = document.getElementById("performanceDetail");
+    const insightsList = document.getElementById("performanceInsights");
+
+    excellentElement.textContent = excellent + " / " + students.length;
+
+    insightsList.innerHTML = "";
+
+    if (students.length === 0) {
+        topElement.textContent = "No data";
+        topDetail.textContent = "Add students to view the highest attendance.";
+        lowestElement.textContent = "No data";
+        lowestDetail.textContent = "Add students to view the lowest attendance.";
+        performanceElement.textContent = "No data";
+        badge.textContent = "Awaiting students";
+        badge.className = "performance-status performance-average";
+        detail.textContent = "The dashboard will calculate performance after students are added.";
+
+        addInsight("📌","No student records are currently available.");
+        return;
+    }
+
+    const sorted = [...students].sort((a,b) => b.attendance-a.attendance);
+    const highest = sorted[0];
+    const lowest = sorted[sorted.length-1];
+
+    topElement.textContent = highest.name;
+    topDetail.textContent = highest.attendance + "% attendance · Roll No. " + highest.roll;
+
+    lowestElement.textContent = lowest.name;
+    lowestDetail.textContent = lowest.attendance + "% attendance · Roll No. " + lowest.roll;
+
+    let performanceLabel;
+    let badgeClass;
+    let performanceDescription;
+
+    if (average >= 90) {
+        performanceLabel = "Excellent";
+        badgeClass = "performance-excellent";
+        performanceDescription = "The class is performing exceptionally well.";
+    } else if (average >= 80) {
+        performanceLabel = "Good";
+        badgeClass = "performance-good";
+        performanceDescription = "The class is maintaining good attendance.";
+    } else if (average >= 75) {
+        performanceLabel = "Average";
+        badgeClass = "performance-average";
+        performanceDescription = "Attendance is acceptable but can improve.";
+    } else {
+        performanceLabel = "Needs Improvement";
+        badgeClass = "performance-needs-work";
+        performanceDescription = "Class attendance needs immediate attention.";
+    }
+
+    performanceElement.textContent = average.toFixed(1) + "%";
+    badge.textContent = performanceLabel;
+    badge.className = "performance-status " + badgeClass;
+    detail.textContent = performanceDescription;
+
+    addInsight("📊",
+        "The class average attendance is " + average.toFixed(1) + "%."
+    );
+
+    addInsight("🏆",
+        highest.name + " has the highest attendance at " +
+        highest.attendance + "%."
+    );
+
+    addInsight("📉",
+        lowest.name + " has the lowest attendance at " +
+        lowest.attendance + "%."
+    );
+
+    addInsight("⭐",
+        excellent + " out of " + students.length +
+        " students have excellent attendance (90% or above)."
+    );
+
+    addInsight("⚠️",
+        low + " student(s) have attendance below 75% and may need attention."
+    );
+
+    const presentToday = students.filter(s => s.status === "present").length;
+    const todayRate = presentToday / students.length * 100;
+
+    addInsight("📅",
+        "Today's recorded presence is " + todayRate.toFixed(1) +
+        "% (" + presentToday + " of " + students.length + " students)."
+    );
+}
+
+function addInsight(icon,text) {
+    const item = document.createElement("li");
+    const strong = document.createElement("span");
+    strong.className = "insight-highlight";
+    strong.textContent = icon + " ";
+    item.append(strong,document.createTextNode(text));
+    document.getElementById("performanceInsights").appendChild(item);
 }
 
 function openStudentProfile(roll) {
