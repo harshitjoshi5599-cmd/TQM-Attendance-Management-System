@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#64748b;--border:#dce3ed;--primary:#173b70;--accent:#2878c7;--green:#16834a;--red:#d33b45;--orange:#d88719;--shadow:0 5px 18px #1720330c}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.2s}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 body.dark{--bg:#101827;--card:#1c293b;--text:#edf3fc;--muted:#a7b5c8;--border:#35445a;--primary:#315f9e;--accent:#438fe0;--shadow:0 5px 18px #0003}
 header{background:var(--primary);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
 header h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#d9e6f7}
@@ -19,13 +19,12 @@ button.secondary{background:#64748b}button.success{background:var(--green)}butto
 .container{max-width:1450px;margin:25px auto;padding:0 20px}
 .section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:var(--shadow)}
 .section h2{font-size:19px;margin:0 0 17px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
 .stat{background:var(--card);padding:18px;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}
 .stat span{display:block;color:var(--muted);font-size:13px}.stat strong{display:block;font-size:27px;margin-top:8px}
 .form-grid,.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 input,select{width:100%;padding:11px;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--text);min-width:0}
 label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-.field{min-width:0}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:850px}
@@ -49,10 +48,15 @@ body.dark .notice{background:#233b59;color:#d5e7ff}
 .report-box strong{display:block;font-size:22px;margin-top:6px}
 .report-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .empty{text-align:center;color:var(--muted);padding:25px}
+.alert-card{border:1px solid var(--border);border-left:5px solid var(--orange);padding:14px;border-radius:9px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.alert-card.critical{border-left-color:var(--red)}
+.alert-card strong{display:block;margin-bottom:5px}
+.alert-card small{color:var(--muted)}
+.alert-count{font-size:13px;color:var(--muted)}
 .hidden{display:none!important}
 footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 @media(max-width:600px){header h1{font-size:20px}.container{padding:0 12px}.section{padding:15px}.stat strong{font-size:23px}}
-@media print{header button,.actions,.filters,.bulk-toolbar,.no-print{display:none!important}body{background:white;color:black}.section,.stat{box-shadow:none;break-inside:avoid}.container{max-width:100%;padding:0}}
+@media print{header button,.actions,.filters,.bulk-toolbar,.no-print,.alert-card button{display:none!important}body{background:white;color:black}.section,.stat{box-shadow:none;break-inside:avoid}.container{max-width:100%;padding:0}}
 </style>
 </head>
 <body>
@@ -75,7 +79,43 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
   <div class="stat"><span>Low Attendance</span><strong id="lowCount">0</strong></div>
   <div class="stat"><span>Overall Attendance</span><strong id="overallRate">0%</strong></div>
   <div class="stat"><span>Departments</span><strong id="departmentCount">0</strong></div>
+  <div class="stat"><span>Active Alerts</span><strong id="alertCount">0</strong></div>
  </div>
+
+ <section class="section" id="alertsSection">
+  <div class="report-title">
+   <div>
+    <h2>Smart Notifications & Attendance Alerts</h2>
+    <p class="muted">Monitor students who need attendance improvement.</p>
+   </div>
+   <span class="pill low" id="alertBadge">0 Alerts</span>
+  </div>
+  <div class="filters">
+   <div class="field"><label>Alert Level</label>
+    <select id="alertLevelFilter" onchange="renderAlerts()">
+     <option value="">All Alerts</option><option value="critical">Critical: Below 60%</option><option value="warning">Warning: 60% to below 75%</option>
+    </select>
+   </div>
+   <div class="field"><label>Department</label>
+    <select id="alertDepartmentFilter" onchange="renderAlerts()"><option value="">All Departments</option></select>
+   </div>
+   <div class="field"><label>Semester</label>
+    <select id="alertSemesterFilter" onchange="renderAlerts()"><option value="">All Semesters</option>
+     <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+    </select>
+   </div>
+  </div>
+  <div class="notice">
+   <strong>Alert Rules:</strong> Critical alert below 60% attendance. Warning alert from 60% to below 75%. Students with 75% or higher attendance are considered satisfactory.
+  </div>
+  <div class="actions no-print">
+   <button onclick="exportAlerts()">Download Alerts CSV</button>
+   <button class="light" onclick="renderAlerts()">Refresh Alerts</button>
+   <button class="secondary" onclick="clearDismissedAlerts()">Reset Dismissed Alerts</button>
+  </div>
+  <p class="alert-count" id="alertDescription"></p>
+  <div id="alertsList"></div>
+ </section>
 
  <section class="section">
   <h2>Bulk Attendance Management</h2>
@@ -137,29 +177,17 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
  </section>
 
  <section class="section" id="reportsSection">
-  <div class="report-title">
-   <div>
-    <h2>Advanced Attendance Reports</h2>
-    <p class="muted">Generate detailed reports by date, month, student, department or semester.</p>
-   </div>
-   <span class="pill">Commit 65</span>
-  </div>
+  <h2>Advanced Attendance Reports</h2>
+  <p class="muted">Generate detailed reports by date, month, student, department or semester.</p>
   <div class="filters">
-   <div class="field">
-    <label for="reportType">Report Type</label>
-    <select id="reportType">
-     <option value="date">Date-wise Report</option>
-     <option value="monthly">Monthly Report</option>
-     <option value="student">Individual Student Report</option>
-     <option value="department">Department-wise Report</option>
-     <option value="semester">Semester-wise Report</option>
-    </select>
-   </div>
-   <div class="field"><label for="reportFrom">Start Date</label><input type="date" id="reportFrom"></div>
-   <div class="field"><label for="reportTo">End Date</label><input type="date" id="reportTo"></div>
-   <div class="field"><label for="reportDepartment">Department</label><select id="reportDepartment"><option value="">All Departments</option></select></div>
-   <div class="field"><label for="reportSemester">Semester</label><select id="reportSemester"><option value="">All Semesters</option></select></div>
-   <div class="field"><label for="reportStudent">Student</label><select id="reportStudent"><option value="">All Students</option></select></div>
+   <div class="field"><label>Report Type</label><select id="reportType">
+    <option value="date">Date-wise Report</option><option value="monthly">Monthly Report</option><option value="student">Individual Student Report</option><option value="department">Department-wise Report</option><option value="semester">Semester-wise Report</option>
+   </select></div>
+   <div class="field"><label>Start Date</label><input type="date" id="reportFrom"></div>
+   <div class="field"><label>End Date</label><input type="date" id="reportTo"></div>
+   <div class="field"><label>Department</label><select id="reportDepartment"><option value="">All Departments</option></select></div>
+   <div class="field"><label>Semester</label><select id="reportSemester"><option value="">All Semesters</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+   <div class="field"><label>Student</label><select id="reportStudent"><option value="">All Students</option></select></div>
   </div>
   <div class="actions no-print">
    <button class="success" onclick="generateReport()">Generate Report</button>
@@ -167,9 +195,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
    <button class="secondary" onclick="printReport()">Print Report</button>
    <button class="light" onclick="resetReport()">Reset</button>
   </div>
-  <div id="reportOutput">
-   <div class="empty">Choose your report filters and click Generate Report.</div>
-  </div>
+  <div id="reportOutput"><div class="empty">Choose your report filters and click Generate Report.</div></div>
  </section>
 
  <section class="section">
@@ -180,6 +206,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
    <li>Mark attendance individually or in bulk.</li>
    <li>Generate date-wise, monthly and student-wise reports.</li>
    <li>Compare department-wise and semester-wise attendance.</li>
+   <li>Notify administrators about low attendance students.</li>
    <li>Export reports as CSV and print them as PDF.</li>
    <li>Store project data locally in the browser using LocalStorage.</li>
   </ul>
@@ -192,6 +219,7 @@ const STORAGE_KEY="tqmStudentRecords";
 const HISTORY_KEY="tqmAttendanceHistory";
 const OLD_KEY="tqmAttendanceData";
 const THEME_KEY="tqmTheme";
+const DISMISSED_KEY="tqmDismissedAlerts";
 const departments=["Computer Science","AI & ML","Information Technology","Electronics & Communication","Mechanical"];
 let students=[];
 let selectedRolls=new Set();
@@ -199,7 +227,7 @@ let currentReportRows=[];
 let currentReportHeaders=[];
 
 function today(){return document.getElementById("attendanceDate").value||new Date().toISOString().slice(0,10)}
-function readJSON(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}}
+function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function saveStudents(){localStorage.setItem(STORAGE_KEY,JSON.stringify(students));localStorage.setItem(OLD_KEY,JSON.stringify(students))}
 function historyData(){return readJSON(HISTORY_KEY,{})}
 function saveHistory(data){localStorage.setItem(HISTORY_KEY,JSON.stringify(data))}
@@ -213,8 +241,7 @@ function loadStudents(){
   const percentages=[92,85,78,68,95,88,73,91,82,76,89,67,94,80,72,86,97,75,84,90,69,93,81,77,87];
   students=names.map((name,i)=>normalizeStudent({roll:101+i,name,attendance:percentages[i],department:departments[i%departments.length],semester:i%8+1,section:["A","B","C"][i%3]},i));
  }
- students=students.map(normalizeStudent);
- saveStudents();
+ students=students.map(normalizeStudent);saveStudents();
 }
 function attendanceFor(date,roll){return historyData()[date]?.[roll]||null}
 function setAttendance(date,roll,status){
@@ -222,21 +249,22 @@ function setAttendance(date,roll,status){
 }
 function calculateGrade(n){return n>=90?"A":n>=80?"B":n>=75?"C":"D"}
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
 function updateFilters(){
  const pairs=[
-  ["bulkDepartment",departments],["departmentFilter",departments],["reportDepartment",departments],
-  ["bulkSemester",[1,2,3,4,5,6,7,8]],["semesterFilter",[1,2,3,4,5,6,7,8]],["reportSemester",[1,2,3,4,5,6,7,8]],
-  ["bulkSection",["A","B","C"]],["sectionFilter",["A","B","C"]]
+  ["bulkDepartment",departments],["departmentFilter",departments],["reportDepartment",departments],["alertDepartmentFilter",departments],
+  ["bulkSemester",[1,2,3,4,5,6,7,8]],["semesterFilter",[1,2,3,4,5,6,7,8]]
  ];
  pairs.forEach(([id,values])=>{
   const el=document.getElementById(id),old=el.value,first=el.options[0].outerHTML;
   el.innerHTML=first+values.map(v=>`<option value="${v}">${v}</option>`).join("");
   el.value=old;
  });
- const studentSelect=document.getElementById("reportStudent"),old=studentSelect.value;
- studentSelect.innerHTML='<option value="">All Students</option>'+students.map(s=>`<option value="${escapeHTML(s.roll)}">${escapeHTML(s.roll+" - "+s.name)}</option>`).join("");
- studentSelect.value=old;
+ const select=document.getElementById("reportStudent"),old=select.value;
+ select.innerHTML='<option value="">All Students</option>'+students.map(s=>`<option value="${escapeHTML(s.roll)}">${escapeHTML(s.roll+" - "+s.name)}</option>`).join("");
+ select.value=old;
 }
+
 function filteredStudents(){
  const q=document.getElementById("searchInput").value.toLowerCase();
  const dep=document.getElementById("departmentFilter").value;
@@ -273,8 +301,7 @@ function markBulk(status){
  if(!selectedRolls.size){alert("Please select at least one student.");return}
  const date=today(),rolls=[...selectedRolls];
  rolls.forEach(roll=>setAttendance(date,roll,status));
- selectedRolls.clear();renderTable();
- alert(rolls.length+" students marked "+status+" for "+date+".");
+ selectedRolls.clear();renderTable();alert(rolls.length+" students marked "+status+" for "+date+".");
 }
 function markOne(roll,status){if(!status)return;setAttendance(today(),roll,status);renderTable()}
 function updateDashboard(){
@@ -286,6 +313,7 @@ function updateDashboard(){
  document.getElementById("lowCount").textContent=students.filter(s=>s.attendance<75).length;
  document.getElementById("overallRate").textContent=avg.toFixed(1)+"%";
  document.getElementById("departmentCount").textContent=new Set(students.map(s=>s.department)).size;
+ renderAlerts();
 }
 function addStudent(){
  const roll=document.getElementById("newRoll").value.trim(),name=document.getElementById("newName").value.trim();
@@ -303,55 +331,90 @@ function clearFilters(){
  ["searchInput","departmentFilter","semesterFilter","sectionFilter","bulkDepartment","bulkSemester","bulkSection"].forEach(id=>document.getElementById(id).value="");
  renderTable();
 }
-function exportCSV(){
- const rows=[["Roll Number","Name","Department","Semester","Section","Attendance %","Grade","Today's Status"]];
- filteredStudents().forEach(s=>rows.push([s.roll,s.name,s.department,s.semester,s.section,s.attendance,calculateGrade(s.attendance),attendanceFor(today(),s.roll)||"Not marked"]));
- downloadCSV(rows,"TQM_Attendance_Report.csv");
-}
 function downloadCSV(rows,filename){
  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
 }
+function exportCSV(){
+ const rows=[["Roll Number","Name","Department","Semester","Section","Attendance %","Grade","Today's Status"]];
+ filteredStudents().forEach(s=>rows.push([s.roll,s.name,s.department,s.semester,s.section,s.attendance,calculateGrade(s.attendance),attendanceFor(today(),s.roll)||"Not marked"]));
+ downloadCSV(rows,"TQM_Attendance_Report.csv");
+}
 function toggleTheme(){document.body.classList.toggle("dark");localStorage.setItem(THEME_KEY,document.body.classList.contains("dark")?"dark":"light")}
+
+/* SMART ALERT SYSTEM */
+function getDismissedAlerts(){return readJSON(DISMISSED_KEY,[])}
+function saveDismissedAlerts(list){localStorage.setItem(DISMISSED_KEY,JSON.stringify(list))}
+function alertLevel(student){
+ if(student.attendance<60)return "critical";
+ if(student.attendance<75)return "warning";
+ return "";
+}
+function getActiveAlerts(){
+ const dismissed=getDismissedAlerts();
+ return students.filter(s=>alertLevel(s)&&!dismissed.includes(s.roll));
+}
+function renderAlerts(){
+ const level=document.getElementById("alertLevelFilter").value;
+ const dep=document.getElementById("alertDepartmentFilter").value;
+ const sem=document.getElementById("alertSemesterFilter").value;
+ const all=getActiveAlerts();
+ const list=all.filter(s=>(!level||alertLevel(s)===level)&&(!dep||s.department===dep)&&(!sem||String(s.semester)===sem));
+ const critical=all.filter(s=>alertLevel(s)==="critical").length;
+ const warning=all.filter(s=>alertLevel(s)==="warning").length;
+ document.getElementById("alertCount").textContent=all.length;
+ document.getElementById("alertBadge").textContent=all.length+" Active Alerts";
+ document.getElementById("alertDescription").textContent=critical+" critical alerts and "+warning+" warning alerts. "+(all.length-list.length)+" alerts hidden by filters.";
+ const container=document.getElementById("alertsList");
+ if(!list.length){container.innerHTML='<div class="empty">No active alerts for the selected filters. Great work!</div>';return}
+ container.innerHTML=list.sort((a,b)=>a.attendance-b.attendance).map(s=>{
+  const critical=alertLevel(s)==="critical";
+  return `<div class="alert-card ${critical?"critical":""}">
+   <div><strong>${critical?"CRITICAL ATTENDANCE ALERT":"LOW ATTENDANCE WARNING"}</strong>
+   <div>${escapeHTML(s.name)} | Roll: ${escapeHTML(s.roll)}</div>
+   <small>${escapeHTML(s.department)} · Semester ${s.semester} · Section ${escapeHTML(s.section)}</small>
+   <div style="margin-top:7px"><span class="pill ${critical?"absent":"low"}">${s.attendance}% attendance</span></div></div>
+   <button class="light no-print" onclick="dismissAlert('${escapeHTML(s.roll)}')">Dismiss</button>
+  </div>`;
+ }).join("");
+}
+function dismissAlert(roll){
+ const dismissed=getDismissedAlerts();
+ if(!dismissed.includes(roll))dismissed.push(roll);
+ saveDismissedAlerts(dismissed);renderAlerts();
+}
+function clearDismissedAlerts(){
+ if(!confirm("Restore all previously dismissed attendance alerts?"))return;
+ saveDismissedAlerts([]);renderAlerts();
+}
+function exportAlerts(){
+ const list=students.filter(s=>alertLevel(s));
+ if(!list.length){alert("No low attendance alerts to export.");return}
+ const rows=[["Roll Number","Student Name","Department","Semester","Section","Attendance %","Alert Level"]];
+ list.sort((a,b)=>a.attendance-b.attendance).forEach(s=>rows.push([s.roll,s.name,s.department,s.semester,s.section,s.attendance,alertLevel(s)==="critical"?"Critical":"Warning"]));
+ downloadCSV(rows,"TQM_Attendance_Alerts.csv");
+}
 
 /* ADVANCED REPORT GENERATOR */
 function getDateRange(){
- const from=document.getElementById("reportFrom").value;
- const to=document.getElementById("reportTo").value;
+ const from=document.getElementById("reportFrom").value,to=document.getElementById("reportTo").value;
  if(from&&to&&from>to){alert("Start date cannot be later than end date.");return null}
  return {from,to};
 }
 function reportStudents(){
- const dep=document.getElementById("reportDepartment").value;
- const sem=document.getElementById("reportSemester").value;
- const roll=document.getElementById("reportStudent").value;
+ const dep=document.getElementById("reportDepartment").value,sem=document.getElementById("reportSemester").value,roll=document.getElementById("reportStudent").value;
  return students.filter(s=>(!dep||s.department===dep)&&(!sem||String(s.semester)===sem)&&(!roll||s.roll===roll));
 }
-function datesBetween(from,to){
- const all=Object.keys(historyData()).sort();
- return all.filter(d=>(!from||d>=from)&&(!to||d<=to));
-}
+function datesBetween(from,to){return Object.keys(historyData()).sort().filter(d=>(!from||d>=from)&&(!to||d<=to))}
 function attendanceTotals(dateList,studentList){
- let present=0,absent=0;
- const history=historyData();
- dateList.forEach(date=>studentList.forEach(s=>{
-  const status=history[date]?.[s.roll];
-  if(status==="present")present++;
-  if(status==="absent")absent++;
- }));
- const marked=present+absent;
- return {present,absent,marked,rate:marked?present/marked*100:0};
+ let present=0,absent=0;const history=historyData();
+ dateList.forEach(date=>studentList.forEach(s=>{const st=history[date]?.[s.roll];if(st==="present")present++;if(st==="absent")absent++}));
+ const marked=present+absent;return {present,absent,marked,rate:marked?present/marked*100:0};
 }
-function reportSummaryHTML(totals,studentCount,dateCount){
- return `<div class="report-summary">
- <div class="report-box"><span>Students Included</span><strong>${studentCount}</strong></div>
- <div class="report-box"><span>Dates Recorded</span><strong>${dateCount}</strong></div>
- <div class="report-box"><span>Present Records</span><strong>${totals.present}</strong></div>
- <div class="report-box"><span>Absent Records</span><strong>${totals.absent}</strong></div>
- <div class="report-box"><span>Attendance Rate</span><strong>${totals.rate.toFixed(1)}%</strong></div>
- </div>`;
+function reportSummaryHTML(t,studentCount,dateCount){
+ return `<div class="report-summary"><div class="report-box"><span>Students Included</span><strong>${studentCount}</strong></div><div class="report-box"><span>Dates Recorded</span><strong>${dateCount}</strong></div><div class="report-box"><span>Present Records</span><strong>${t.present}</strong></div><div class="report-box"><span>Absent Records</span><strong>${t.absent}</strong></div><div class="report-box"><span>Attendance Rate</span><strong>${t.rate.toFixed(1)}%</strong></div></div>`;
 }
 function renderReportTable(headers,rows){
  if(!rows.length)return '<div class="empty">No attendance records found for the selected filters and date range.</div>';
@@ -359,70 +422,28 @@ function renderReportTable(headers,rows){
 }
 function generateReport(){
  const range=getDateRange();if(!range)return;
- const type=document.getElementById("reportType").value;
- const group=reportStudents();
- const dates=datesBetween(range.from,range.to);
- const totals=attendanceTotals(dates,group);
+ const type=document.getElementById("reportType").value,group=reportStudents(),dates=datesBetween(range.from,range.to),totals=attendanceTotals(dates,group);
  let headers=[],rows=[],title="";
  if(type==="date"){
-  title="Date-wise Attendance Report";
-  headers=["Date","Roll Number","Student Name","Department","Semester","Section","Status"];
-  dates.forEach(date=>group.forEach(s=>{
-   const status=historyData()[date]?.[s.roll];
-   if(status)rows.push([date,s.roll,s.name,s.department,s.semester,s.section,status.toUpperCase()]);
-  }));
+  title="Date-wise Attendance Report";headers=["Date","Roll Number","Student Name","Department","Semester","Section","Status"];
+  dates.forEach(date=>group.forEach(s=>{const st=historyData()[date]?.[s.roll];if(st)rows.push([date,s.roll,s.name,s.department,s.semester,s.section,st.toUpperCase()])}));
  }else if(type==="monthly"){
-  title="Monthly Attendance Report";
-  headers=["Month","Present Records","Absent Records","Total Records","Attendance %"];
+  title="Monthly Attendance Report";headers=["Month","Present Records","Absent Records","Total Records","Attendance %"];
   const months={};
-  dates.forEach(date=>{
-   const month=date.slice(0,7);if(!months[month])months[month]={present:0,absent:0};
-   group.forEach(s=>{
-    const status=historyData()[date]?.[s.roll];
-    if(status==="present")months[month].present++;
-    if(status==="absent")months[month].absent++;
-   });
-  });
-  Object.keys(months).sort().forEach(month=>{
-   const m=months[month],total=m.present+m.absent,rate=total?m.present/total*100:0;
-   rows.push([month,m.present,m.absent,total,rate.toFixed(1)+"%"]);
-  });
+  dates.forEach(date=>{const month=date.slice(0,7);if(!months[month])months[month]={present:0,absent:0};group.forEach(s=>{const st=historyData()[date]?.[s.roll];if(st==="present")months[month].present++;if(st==="absent")months[month].absent++})});
+  Object.keys(months).sort().forEach(m=>{const x=months[m],total=x.present+x.absent;rows.push([m,x.present,x.absent,total,total?(x.present/total*100).toFixed(1)+"%":"0%"])});
  }else if(type==="student"){
-  title="Individual Student Attendance Report";
-  headers=["Roll Number","Student Name","Department","Semester","Section","Present","Absent","Total Records","Attendance %"];
-  group.forEach(s=>{
-   let p=0,a=0;
-   dates.forEach(d=>{const st=historyData()[d]?.[s.roll];if(st==="present")p++;if(st==="absent")a++});
-   const total=p+a;
-   rows.push([s.roll,s.name,s.department,s.semester,s.section,p,a,total,total?(p/total*100).toFixed(1)+"%":"No data"]);
-  });
+  title="Individual Student Attendance Report";headers=["Roll","Name","Department","Semester","Section","Present","Absent","Total","Attendance %"];
+  group.forEach(s=>{let p=0,a=0;dates.forEach(d=>{const st=historyData()[d]?.[s.roll];if(st==="present")p++;if(st==="absent")a++});const total=p+a;rows.push([s.roll,s.name,s.department,s.semester,s.section,p,a,total,total?(p/total*100).toFixed(1)+"%":"No data"])});
  }else{
-  const isDept=type==="department";
-  title=isDept?"Department-wise Attendance Report":"Semester-wise Attendance Report";
-  headers=[isDept?"Department":"Semester","Students","Present Records","Absent Records","Total Records","Attendance %"];
+  const isDept=type==="department";title=isDept?"Department-wise Attendance Report":"Semester-wise Attendance Report";
+  headers=[isDept?"Department":"Semester","Students","Present","Absent","Total Records","Attendance %"];
   const groups={};
-  group.forEach(s=>{
-   const key=isDept?s.department:"Semester "+s.semester;
-   if(!groups[key])groups[key]={students:new Set(),present:0,absent:0};
-   groups[key].students.add(s.roll);
-   dates.forEach(d=>{
-    const st=historyData()[d]?.[s.roll];
-    if(st==="present")groups[key].present++;
-    if(st==="absent")groups[key].absent++;
-   });
-  });
-  Object.keys(groups).sort().forEach(key=>{
-   const g=groups[key],total=g.present+g.absent,rate=total?g.present/total*100:0;
-   rows.push([key,g.students.size,g.present,g.absent,total,rate.toFixed(1)+"%"]);
-  });
+  group.forEach(s=>{const key=isDept?s.department:"Semester "+s.semester;if(!groups[key])groups[key]={students:new Set(),present:0,absent:0};groups[key].students.add(s.roll);dates.forEach(d=>{const st=historyData()[d]?.[s.roll];if(st==="present")groups[key].present++;if(st==="absent")groups[key].absent++})});
+  Object.keys(groups).sort().forEach(key=>{const g=groups[key],total=g.present+g.absent;rows.push([key,g.students.size,g.present,g.absent,total,total?(g.present/total*100).toFixed(1)+"%":"0%"])});
  }
- currentReportHeaders=headers;
- currentReportRows=rows;
- const output=document.getElementById("reportOutput");
- output.innerHTML=`<div class="report-title"><h2>${title}</h2><span class="muted">${range.from||"All dates"} to ${range.to||"Latest date"}</span></div>
- ${reportSummaryHTML(totals,group.length,dates.length)}
- ${renderReportTable(headers,rows)}
- <p class="muted" style="font-size:12px">Report generated from attendance records saved in this browser.</p>`;
+ currentReportHeaders=headers;currentReportRows=rows;
+ document.getElementById("reportOutput").innerHTML=`<div class="report-title"><h2>${title}</h2><span class="muted">${range.from||"All dates"} to ${range.to||"Latest date"}</span></div>${reportSummaryHTML(totals,group.length,dates.length)}${renderReportTable(headers,rows)}<p class="muted" style="font-size:12px">Report generated from attendance records saved in this browser.</p>`;
 }
 function exportReport(){
  if(!currentReportRows.length){alert("Please generate a report with records before downloading.");return}
@@ -433,7 +454,8 @@ function printReport(){
  window.print();
 }
 function resetReport(){
- ["reportFrom","reportTo","reportDepartment","reportSemester","reportStudent"].forEach(id=>document.getElementById(id).value="");
+ ["reportFrom","reportDepartment","reportSemester","reportStudent"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("reportTo").value=new Date().toISOString().slice(0,10);
  document.getElementById("reportType").value="date";
  currentReportRows=[];currentReportHeaders=[];
  document.getElementById("reportOutput").innerHTML='<div class="empty">Choose your report filters and click Generate Report.</div>';
