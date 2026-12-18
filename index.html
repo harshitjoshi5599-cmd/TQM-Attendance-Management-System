@@ -27,6 +27,11 @@ header p{margin:0}
 .action-button{padding:11px 18px;margin:4px;border:0;border-radius:7px;background:#173b70;color:white;cursor:pointer;font-size:14px}
 .action-button:hover{background:#2878c7}
 .theme-button{background:#27364b}
+.edit-button{background:#d18b20}
+.edit-button:hover{background:#ad7015}
+.delete-button{background:#d94343}
+.delete-button:hover{background:#b92e2e}
+.small-button{padding:8px 11px;font-size:12px}
 .section{background:var(--card);padding:22px;border-radius:12px;margin-bottom:22px;box-shadow:var(--shadow);border:1px solid var(--border)}
 h2,h3{color:var(--text)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
@@ -55,7 +60,7 @@ input{flex:1;min-width:180px}
 .form-message{font-weight:bold;margin:12px 0 0;min-height:18px}
 .form-message.success{color:#16a36a}
 .form-message.error{color:#e05252}
-table{width:100%;border-collapse:collapse;min-width:750px}
+table{width:100%;border-collapse:collapse;min-width:900px}
 th,td{padding:13px;border-bottom:1px solid var(--border);text-align:left}
 th{background:var(--primary);color:white}
 td{color:var(--text)}
@@ -65,6 +70,9 @@ td{color:var(--text)}
 .legend{color:var(--muted);font-size:13px;margin-bottom:15px}
 .note,.muted{color:var(--muted)}
 .objectives li{margin:10px 0}
+.edit-panel{display:none;border:1px solid var(--border);background:var(--bg);padding:18px;border-radius:10px;margin-top:18px}
+.edit-panel.active{display:block}
+.edit-panel h3{margin-top:0}
 footer{text-align:center;color:var(--muted);padding:15px}
 @media(max-width:600px){
     body{padding:10px}
@@ -76,7 +84,7 @@ footer{text-align:center;color:var(--muted);padding:15px}
 }
 @media print{
     body{background:white!important;color:black!important}
-    .top-actions,.controls,.action-button,.date-control,.add-student-section{display:none!important}
+    .top-actions,.controls,.action-button,.date-control,.add-student-section,.edit-panel,.student-actions{display:none!important}
     .section,.stat-card{box-shadow:none;border:1px solid #ccc}
     .section,.stat-card,td,h2,h3{color:black!important}
 }
@@ -133,7 +141,7 @@ footer{text-align:center;color:var(--muted);padding:15px}
         <div class="form-grid">
             <div class="form-field">
                 <label for="newRoll">Roll Number</label>
-                <input type="number" id="newRoll" min="1" step="1" placeholder="e.g. 126" required>
+                <input type="number" id="newRoll" min="1" step="1" placeholder="e.g. 127" required>
             </div>
             <div class="form-field">
                 <label for="newName">Student Name</label>
@@ -201,6 +209,7 @@ footer{text-align:center;color:var(--muted);padding:15px}
                     <th>Attendance %</th>
                     <th>Grade</th>
                     <th>Today's Status</th>
+                    <th class="student-actions">Actions</th>
                 </tr>
             </thead>
             <tbody id="studentRows"></tbody>
@@ -209,6 +218,31 @@ footer{text-align:center;color:var(--muted);padding:15px}
 
     <p id="noResults" class="muted" style="display:none">No student records found.</p>
     <p class="note">Student and date-wise attendance records are saved in this browser using LocalStorage.</p>
+</section>
+
+<section class="section edit-panel" id="editPanel">
+    <h3>✏️ Edit Student Details</h3>
+    <form id="editStudentForm">
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="editRoll">Roll Number</label>
+                <input type="number" id="editRoll" min="1" step="1" required>
+            </div>
+            <div class="form-field">
+                <label for="editName">Student Name</label>
+                <input type="text" id="editName" maxlength="60" required>
+            </div>
+            <div class="form-field">
+                <label for="editAttendance">Attendance Percentage</label>
+                <input type="number" id="editAttendance" min="0" max="100" step="1" required>
+            </div>
+            <div class="form-field">
+                <button type="submit" class="action-button form-submit">Save Changes</button>
+                <button type="button" class="action-button delete-button" id="cancelEdit">Cancel</button>
+            </div>
+        </div>
+        <p id="editMessage" class="form-message" aria-live="polite"></p>
+    </form>
 </section>
 
 <section class="section objectives">
@@ -223,6 +257,7 @@ footer{text-align:center;color:var(--muted);padding:15px}
         <li>Filter students by attendance percentage.</li>
         <li>Maintain attendance records date-wise.</li>
         <li>Add new student records through a validated form.</li>
+        <li>Edit and delete student records.</li>
     </ul>
 </section>
 
@@ -265,6 +300,8 @@ let students = [
 
 const tableBody = document.getElementById("studentRows");
 const dateInput = document.getElementById("attendanceDate");
+let attendanceHistory = {};
+let editingOriginalRoll = null;
 
 function getLocalDate() {
     const now = new Date();
@@ -303,14 +340,11 @@ function saveStudents() {
     localStorage.setItem(STUDENTS_KEY,JSON.stringify(students));
 }
 
-let attendanceHistory = {};
-
 function loadHistory() {
     try {
         attendanceHistory = JSON.parse(localStorage.getItem(HISTORY_KEY)) || {};
     } catch(error) {
         attendanceHistory = {};
-        console.error("Could not load attendance history:",error);
     }
 
     if (!Object.keys(attendanceHistory).length) {
@@ -436,7 +470,24 @@ function renderStudents() {
         });
 
         statusCell.appendChild(statusSelect);
-        row.append(rollCell,nameCell,attendanceCell,gradeCell,statusCell);
+
+        const actionCell = document.createElement("td");
+        actionCell.className = "student-actions";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "action-button edit-button small-button";
+        editButton.textContent = "✏️ Edit";
+        editButton.addEventListener("click",() => openEditForm(student.roll));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "action-button delete-button small-button";
+        deleteButton.textContent = "🗑️ Delete";
+        deleteButton.addEventListener("click",() => deleteStudent(student.roll));
+
+        actionCell.append(editButton,deleteButton);
+        row.append(rollCell,nameCell,attendanceCell,gradeCell,statusCell,actionCell);
         tableBody.appendChild(row);
     });
 
@@ -474,7 +525,7 @@ function updateDashboard() {
     document.getElementById("lowPercent").textContent = lowRate.toFixed(1)+"%";
 }
 
-// Add a new student
+// Add student
 document.getElementById("addStudentForm").addEventListener("submit",function(event) {
     event.preventDefault();
 
@@ -506,26 +557,20 @@ document.getElementById("addStudentForm").addEventListener("submit",function(eve
     }
 
     if (students.some(student => student.roll === roll)) {
-        message.textContent = "This roll number already exists. Please use a unique roll number.";
+        message.textContent = "This roll number already exists.";
         message.classList.add("error");
         return;
     }
 
-    const newStudent = {
-        roll,
-        name,
-        attendance,
-        status:status === "present" ? "present" : "absent"
-    };
-
+    const newStudent = {roll,name,attendance,status};
     students.push(newStudent);
     saveStudents();
 
-    // Save the new student's status for the currently selected date.
     if (!attendanceHistory[dateInput.value]) {
         attendanceHistory[dateInput.value] = {};
     }
-    attendanceHistory[dateInput.value][roll] = newStudent.status;
+
+    attendanceHistory[dateInput.value][roll] = status;
     saveHistory();
 
     if (dateInput.value === getLocalDate()) {
@@ -538,9 +583,147 @@ document.getElementById("addStudentForm").addEventListener("submit",function(eve
 
     message.textContent = name + " has been added successfully!";
     message.classList.add("success");
+    renderStudents();
+});
+
+// Open edit form
+function openEditForm(roll) {
+    const student = students.find(s => s.roll === roll);
+    if (!student) return;
+
+    editingOriginalRoll = roll;
+
+    document.getElementById("editRoll").value = student.roll;
+    document.getElementById("editName").value = student.name;
+    document.getElementById("editAttendance").value = student.attendance;
+    document.getElementById("editMessage").textContent = "";
+    document.getElementById("editPanel").classList.add("active");
+
+    document.getElementById("editPanel").scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
+}
+
+// Save edited student details
+document.getElementById("editStudentForm").addEventListener("submit",function(event) {
+    event.preventDefault();
+
+    const newRoll = Number(document.getElementById("editRoll").value);
+    const newName = document.getElementById("editName").value.trim();
+    const newAttendance = Number(document.getElementById("editAttendance").value);
+    const message = document.getElementById("editMessage");
+
+    message.textContent = "";
+    message.className = "form-message";
+
+    if (!Number.isInteger(newRoll) || newRoll <= 0) {
+        message.textContent = "Enter a valid positive whole-number roll number.";
+        message.classList.add("error");
+        return;
+    }
+
+    if (newName.length < 2) {
+        message.textContent = "Student name must contain at least 2 characters.";
+        message.classList.add("error");
+        return;
+    }
+
+    if (!Number.isFinite(newAttendance) || newAttendance < 0 || newAttendance > 100) {
+        message.textContent = "Attendance must be between 0 and 100.";
+        message.classList.add("error");
+        return;
+    }
+
+    const duplicate = students.some(student =>
+        student.roll === newRoll && student.roll !== editingOriginalRoll
+    );
+
+    if (duplicate) {
+        message.textContent = "This roll number already belongs to another student.";
+        message.classList.add("error");
+        return;
+    }
+
+    const student = students.find(s => s.roll === editingOriginalRoll);
+    if (!student) return;
+
+    const oldRoll = student.roll;
+
+    student.roll = newRoll;
+    student.name = newName;
+    student.attendance = newAttendance;
+
+    // Update the roll number in every saved date's attendance record.
+    if (oldRoll !== newRoll) {
+        Object.keys(attendanceHistory).forEach(date => {
+            const dailyRecord = attendanceHistory[date];
+
+            if (Object.prototype.hasOwnProperty.call(dailyRecord,oldRoll)) {
+                dailyRecord[newRoll] = dailyRecord[oldRoll];
+                delete dailyRecord[oldRoll];
+            }
+        });
+    }
+
+    saveStudents();
+    saveHistory();
+
+    if (dateInput.value === getLocalDate()) {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(attendanceHistory[dateInput.value] || {})
+        );
+    }
+
+    editingOriginalRoll = null;
+    document.getElementById("editPanel").classList.remove("active");
 
     renderStudents();
 });
+
+// Cancel edit
+document.getElementById("cancelEdit").addEventListener("click",function() {
+    editingOriginalRoll = null;
+    document.getElementById("editStudentForm").reset();
+    document.getElementById("editPanel").classList.remove("active");
+});
+
+// Delete student and all associated attendance history
+function deleteStudent(roll) {
+    const student = students.find(s => s.roll === roll);
+    if (!student) return;
+
+    const confirmed = confirm(
+        "Are you sure you want to delete " + student.name +
+        " (Roll No. " + roll + ")? This will also remove their saved attendance history."
+    );
+
+    if (!confirmed) return;
+
+    students = students.filter(s => s.roll !== roll);
+
+    Object.keys(attendanceHistory).forEach(date => {
+        delete attendanceHistory[date][roll];
+    });
+
+    saveStudents();
+    saveHistory();
+
+    if (dateInput.value === getLocalDate()) {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(attendanceHistory[dateInput.value] || {})
+        );
+    }
+
+    if (editingOriginalRoll === roll) {
+        editingOriginalRoll = null;
+        document.getElementById("editPanel").classList.remove("active");
+    }
+
+    renderStudents();
+}
 
 tableBody.addEventListener("change",function(event) {
     if (event.target.classList.contains("status-select")) {
