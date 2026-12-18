@@ -31,6 +31,8 @@ header p{margin:0}
 .edit-button:hover{background:#ad7015}
 .delete-button{background:#d94343}
 .delete-button:hover{background:#b92e2e}
+.profile-button{background:#16845b}
+.profile-button:hover{background:#106b49}
 .small-button{padding:8px 11px;font-size:12px}
 .section{background:var(--card);padding:22px;border-radius:12px;margin-bottom:22px;box-shadow:var(--shadow);border:1px solid var(--border)}
 h2,h3{color:var(--text)}
@@ -73,6 +75,19 @@ td{color:var(--text)}
 .edit-panel{display:none;border:1px solid var(--border);background:var(--bg);padding:18px;border-radius:10px;margin-top:18px}
 .edit-panel.active{display:block}
 .edit-panel h3{margin-top:0}
+.profile-panel{display:none}
+.profile-panel.active{display:block}
+.profile-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.profile-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+.profile-info{padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:9px}
+.profile-info span{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}
+.profile-info strong{font-size:20px}
+.profile-progress{height:18px;background:var(--border);border-radius:20px;overflow:hidden;margin:12px 0}
+.profile-progress-fill{height:100%;background:#16a36a;border-radius:20px;transition:width .3s}
+.profile-status{font-weight:bold}
+.status-present{color:#16a36a}
+.status-absent{color:#e05252}
+.profile-empty{padding:18px;background:var(--bg);border-radius:8px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);padding:15px}
 @media(max-width:600px){
     body{padding:10px}
@@ -81,12 +96,16 @@ footer{text-align:center;color:var(--muted);padding:15px}
     .controls input,.controls select{width:100%}
     .date-control{align-items:flex-start;flex-direction:column}
     .form-grid{grid-template-columns:1fr}
+    .profile-header{align-items:flex-start;flex-direction:column}
 }
 @media print{
     body{background:white!important;color:black!important}
     .top-actions,.controls,.action-button,.date-control,.add-student-section,.edit-panel,.student-actions{display:none!important}
     .section,.stat-card{box-shadow:none;border:1px solid #ccc}
     .section,.stat-card,td,h2,h3{color:black!important}
+    body.profile-print-mode .container > *:not(#profilePanel){display:none!important}
+    body.profile-print-mode #profilePanel{display:block!important}
+    body.profile-print-mode #profilePanel .profile-print-hide{display:none!important}
 }
 </style>
 </head>
@@ -136,7 +155,6 @@ footer{text-align:center;color:var(--muted);padding:15px}
 <section class="section add-student-section">
     <h2>➕ Add New Student</h2>
     <p class="note">Enter the student's details to add them to the attendance register.</p>
-
     <form id="addStudentForm">
         <div class="form-grid">
             <div class="form-field">
@@ -245,6 +263,79 @@ footer{text-align:center;color:var(--muted);padding:15px}
     </form>
 </section>
 
+<!-- Individual Student Profile -->
+<section class="section profile-panel" id="profilePanel">
+    <div class="profile-header">
+        <div>
+            <h2>👤 Student Profile</h2>
+            <p class="note">Individual attendance performance and date-wise history.</p>
+        </div>
+        <div class="profile-print-hide">
+            <button class="action-button" id="printProfile">🖨️ Print Profile</button>
+            <button class="action-button delete-button" id="closeProfile">✖ Close Profile</button>
+        </div>
+    </div>
+
+    <div class="profile-details">
+        <div class="profile-info">
+            <span>Student Name</span>
+            <strong id="profileName">-</strong>
+        </div>
+        <div class="profile-info">
+            <span>Roll Number</span>
+            <strong id="profileRoll">-</strong>
+        </div>
+        <div class="profile-info">
+            <span>Attendance Grade</span>
+            <strong id="profileGrade">-</strong>
+        </div>
+        <div class="profile-info">
+            <span>Registered Attendance</span>
+            <strong id="profileRegistered">0%</strong>
+        </div>
+        <div class="profile-info">
+            <span>Total Recorded Days</span>
+            <strong id="profileTotalDays">0</strong>
+        </div>
+        <div class="profile-info">
+            <span>Present Days</span>
+            <strong id="profilePresent">0</strong>
+        </div>
+        <div class="profile-info">
+            <span>Absent Days</span>
+            <strong id="profileAbsent">0</strong>
+        </div>
+        <div class="profile-info">
+            <span>Recorded Attendance Rate</span>
+            <strong id="profileRate">0%</strong>
+        </div>
+    </div>
+
+    <h3>Attendance Performance</h3>
+    <div class="profile-progress">
+        <div class="profile-progress-fill" id="profileProgress"></div>
+    </div>
+    <p class="note" id="profileProgressText">0% attendance</p>
+
+    <h3>📅 Date-wise Attendance History</h3>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Attendance Date</th>
+                    <th>Day</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="profileHistoryRows"></tbody>
+        </table>
+    </div>
+    <p id="profileEmpty" class="profile-empty" style="display:none">
+        No attendance history is available for this student yet.
+    </p>
+    <p class="note">Recorded attendance rate is calculated from dates that have saved attendance records.</p>
+</section>
+
 <section class="section objectives">
     <h2>Project Objectives</h2>
     <ul>
@@ -258,6 +349,7 @@ footer{text-align:center;color:var(--muted);padding:15px}
         <li>Maintain attendance records date-wise.</li>
         <li>Add new student records through a validated form.</li>
         <li>Edit and delete student records.</li>
+        <li>View individual student profiles and attendance history.</li>
     </ul>
 </section>
 
@@ -302,6 +394,7 @@ const tableBody = document.getElementById("studentRows");
 const dateInput = document.getElementById("attendanceDate");
 let attendanceHistory = {};
 let editingOriginalRoll = null;
+let activeProfileRoll = null;
 
 function getLocalDate() {
     const now = new Date();
@@ -474,6 +567,12 @@ function renderStudents() {
         const actionCell = document.createElement("td");
         actionCell.className = "student-actions";
 
+        const profileButton = document.createElement("button");
+        profileButton.type = "button";
+        profileButton.className = "action-button profile-button small-button";
+        profileButton.textContent = "👤 Profile";
+        profileButton.addEventListener("click",() => openStudentProfile(student.roll));
+
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.className = "action-button edit-button small-button";
@@ -486,7 +585,7 @@ function renderStudents() {
         deleteButton.textContent = "🗑️ Delete";
         deleteButton.addEventListener("click",() => deleteStudent(student.roll));
 
-        actionCell.append(editButton,deleteButton);
+        actionCell.append(profileButton,editButton,deleteButton);
         row.append(rollCell,nameCell,attendanceCell,gradeCell,statusCell,actionCell);
         tableBody.appendChild(row);
     });
@@ -524,6 +623,98 @@ function updateDashboard() {
     document.getElementById("absentPercent").textContent = absentRate.toFixed(1)+"%";
     document.getElementById("lowPercent").textContent = lowRate.toFixed(1)+"%";
 }
+
+// Individual student profile
+function openStudentProfile(roll) {
+    const student = students.find(s => s.roll === roll);
+    if (!student) return;
+
+    activeProfileRoll = roll;
+
+    const records = [];
+
+    Object.keys(attendanceHistory).forEach(date => {
+        const dailyRecord = attendanceHistory[date];
+
+        if (
+            dailyRecord &&
+            Object.prototype.hasOwnProperty.call(dailyRecord,roll)
+        ) {
+            const status = dailyRecord[roll];
+
+            if (status === "present" || status === "absent") {
+                records.push({date,status});
+            }
+        }
+    });
+
+    records.sort((a,b) => b.date.localeCompare(a.date));
+
+    const presentDays = records.filter(r => r.status === "present").length;
+    const absentDays = records.filter(r => r.status === "absent").length;
+    const totalDays = records.length;
+    const rate = totalDays ? presentDays / totalDays * 100 : 0;
+
+    document.getElementById("profileName").textContent = student.name;
+    document.getElementById("profileRoll").textContent = student.roll;
+    document.getElementById("profileGrade").textContent = getGrade(student.attendance);
+    document.getElementById("profileRegistered").textContent = student.attendance + "%";
+    document.getElementById("profileTotalDays").textContent = totalDays;
+    document.getElementById("profilePresent").textContent = presentDays;
+    document.getElementById("profileAbsent").textContent = absentDays;
+    document.getElementById("profileRate").textContent = rate.toFixed(1) + "%";
+
+    document.getElementById("profileProgress").style.width = rate + "%";
+    document.getElementById("profileProgressText").textContent =
+        rate.toFixed(1) + "% recorded attendance";
+
+    const historyBody = document.getElementById("profileHistoryRows");
+    historyBody.innerHTML = "";
+
+    records.forEach(record => {
+        const row = document.createElement("tr");
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = record.date;
+
+        const dayCell = document.createElement("td");
+        const dateObject = new Date(record.date + "T00:00:00");
+        dayCell.textContent = dateObject.toLocaleDateString("en-IN",{
+            weekday:"long"
+        });
+
+        const statusCell = document.createElement("td");
+        statusCell.textContent =
+            record.status === "present" ? "🟢 Present" : "🔴 Absent";
+        statusCell.className = "profile-status " +
+            (record.status === "present" ? "status-present" : "status-absent");
+
+        row.append(dateCell,dayCell,statusCell);
+        historyBody.appendChild(row);
+    });
+
+    document.getElementById("profileEmpty").style.display =
+        records.length ? "none" : "block";
+
+    document.getElementById("profilePanel").classList.add("active");
+    document.getElementById("profilePanel").scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+    });
+}
+
+document.getElementById("closeProfile").addEventListener("click",function() {
+    document.getElementById("profilePanel").classList.remove("active");
+    activeProfileRoll = null;
+});
+
+document.getElementById("printProfile").addEventListener("click",function() {
+    if (activeProfileRoll === null) return;
+
+    document.body.classList.add("profile-print-mode");
+    window.print();
+    document.body.classList.remove("profile-print-mode");
+});
 
 // Add student
 document.getElementById("addStudentForm").addEventListener("submit",function(event) {
@@ -654,7 +845,6 @@ document.getElementById("editStudentForm").addEventListener("submit",function(ev
     student.name = newName;
     student.attendance = newAttendance;
 
-    // Update the roll number in every saved date's attendance record.
     if (oldRoll !== newRoll) {
         Object.keys(attendanceHistory).forEach(date => {
             const dailyRecord = attendanceHistory[date];
@@ -678,7 +868,6 @@ document.getElementById("editStudentForm").addEventListener("submit",function(ev
 
     editingOriginalRoll = null;
     document.getElementById("editPanel").classList.remove("active");
-
     renderStudents();
 });
 
@@ -689,7 +878,7 @@ document.getElementById("cancelEdit").addEventListener("click",function() {
     document.getElementById("editPanel").classList.remove("active");
 });
 
-// Delete student and all associated attendance history
+// Delete student
 function deleteStudent(roll) {
     const student = students.find(s => s.roll === roll);
     if (!student) return;
@@ -722,6 +911,11 @@ function deleteStudent(roll) {
         document.getElementById("editPanel").classList.remove("active");
     }
 
+    if (activeProfileRoll === roll) {
+        activeProfileRoll = null;
+        document.getElementById("profilePanel").classList.remove("active");
+    }
+
     renderStudents();
 }
 
@@ -734,6 +928,10 @@ tableBody.addEventListener("change",function(event) {
             student.status = event.target.value;
             saveAttendance();
             renderStudents();
+
+            if (activeProfileRoll === roll) {
+                openStudentProfile(roll);
+            }
         }
     }
 });
