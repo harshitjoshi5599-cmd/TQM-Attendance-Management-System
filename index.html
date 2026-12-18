@@ -15,7 +15,6 @@
 body.dark-mode {
     --bg:#101827;--card:#1b2738;--text:#edf2f7;--muted:#a8b5c7;
     --border:#34445a;--primary:#4b91e2;--input:#243247;
-    --shadow:0 3px 12px rgba(0,0,0,.2);
 }
 *{box-sizing:border-box}
 body{margin:0;padding:20px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:background .25s,color .25s}
@@ -70,6 +69,25 @@ td{color:var(--text)}
 .status-select{min-width:105px}
 .grade{font-weight:bold}
 .legend{color:var(--muted);font-size:13px;margin-bottom:15px}
+
+/* Commit 60: Attendance progress indicators */
+.attendance-cell{min-width:150px}
+.attendance-value{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:bold}
+.attendance-progress{width:100%;height:10px;background:var(--border);border-radius:20px;overflow:hidden}
+.attendance-progress-fill{height:100%;border-radius:20px;transition:width .4s ease}
+.attendance-good{background:#16a36a}
+.attendance-average{background:#e5a12c}
+.attendance-low{background:#e05252}
+.attendance-good-text{color:#16a36a}
+.attendance-average-text{color:#d18b20}
+.attendance-low-text{color:#e05252}
+.attendance-legend{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 18px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px}
+.attendance-legend span{font-size:13px;color:var(--muted);font-weight:bold}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.legend-green{background:#16a36a}
+.legend-yellow{background:#e5a12c}
+.legend-red{background:#e05252}
+
 .note,.muted{color:var(--muted)}
 .objectives li{margin:10px 0}
 .edit-panel{display:none;border:1px solid var(--border);background:var(--bg);padding:18px;border-radius:10px;margin-top:18px}
@@ -89,6 +107,7 @@ td{color:var(--text)}
 .status-absent{color:#e05252}
 .profile-empty{padding:18px;background:var(--bg);border-radius:8px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);padding:15px}
+
 @media(max-width:600px){
     body{padding:10px}
     header,.section{padding:16px}
@@ -97,6 +116,7 @@ footer{text-align:center;color:var(--muted);padding:15px}
     .date-control{align-items:flex-start;flex-direction:column}
     .form-grid{grid-template-columns:1fr}
     .profile-header{align-items:flex-start;flex-direction:column}
+    .attendance-legend{gap:10px}
 }
 @media print{
     body{background:white!important;color:black!important}
@@ -188,6 +208,12 @@ footer{text-align:center;color:var(--muted);padding:15px}
     <h2>Attendance Records</h2>
     <p class="legend">🟢 Present | 🔴 Absent | 🟠 Low attendance (below 75%)</p>
 
+    <div class="attendance-legend">
+        <span><i class="legend-dot legend-green"></i>Excellent: 90%–100%</span>
+        <span><i class="legend-dot legend-yellow"></i>Average: 75%–89%</span>
+        <span><i class="legend-dot legend-red"></i>Low: Below 75%</span>
+    </div>
+
     <div class="date-control">
         <label for="attendanceDate">Select Attendance Date:</label>
         <input type="date" id="attendanceDate">
@@ -263,7 +289,6 @@ footer{text-align:center;color:var(--muted);padding:15px}
     </form>
 </section>
 
-<!-- Individual Student Profile -->
 <section class="section profile-panel" id="profilePanel">
     <div class="profile-header">
         <div>
@@ -277,38 +302,14 @@ footer{text-align:center;color:var(--muted);padding:15px}
     </div>
 
     <div class="profile-details">
-        <div class="profile-info">
-            <span>Student Name</span>
-            <strong id="profileName">-</strong>
-        </div>
-        <div class="profile-info">
-            <span>Roll Number</span>
-            <strong id="profileRoll">-</strong>
-        </div>
-        <div class="profile-info">
-            <span>Attendance Grade</span>
-            <strong id="profileGrade">-</strong>
-        </div>
-        <div class="profile-info">
-            <span>Registered Attendance</span>
-            <strong id="profileRegistered">0%</strong>
-        </div>
-        <div class="profile-info">
-            <span>Total Recorded Days</span>
-            <strong id="profileTotalDays">0</strong>
-        </div>
-        <div class="profile-info">
-            <span>Present Days</span>
-            <strong id="profilePresent">0</strong>
-        </div>
-        <div class="profile-info">
-            <span>Absent Days</span>
-            <strong id="profileAbsent">0</strong>
-        </div>
-        <div class="profile-info">
-            <span>Recorded Attendance Rate</span>
-            <strong id="profileRate">0%</strong>
-        </div>
+        <div class="profile-info"><span>Student Name</span><strong id="profileName">-</strong></div>
+        <div class="profile-info"><span>Roll Number</span><strong id="profileRoll">-</strong></div>
+        <div class="profile-info"><span>Attendance Grade</span><strong id="profileGrade">-</strong></div>
+        <div class="profile-info"><span>Registered Attendance</span><strong id="profileRegistered">0%</strong></div>
+        <div class="profile-info"><span>Total Recorded Days</span><strong id="profileTotalDays">0</strong></div>
+        <div class="profile-info"><span>Present Days</span><strong id="profilePresent">0</strong></div>
+        <div class="profile-info"><span>Absent Days</span><strong id="profileAbsent">0</strong></div>
+        <div class="profile-info"><span>Recorded Attendance Rate</span><strong id="profileRate">0%</strong></div>
     </div>
 
     <h3>Attendance Performance</h3>
@@ -320,13 +321,7 @@ footer{text-align:center;color:var(--muted);padding:15px}
     <h3>📅 Date-wise Attendance History</h3>
     <div class="table-wrapper">
         <table>
-            <thead>
-                <tr>
-                    <th>Attendance Date</th>
-                    <th>Day</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
+            <thead><tr><th>Attendance Date</th><th>Day</th><th>Status</th></tr></thead>
             <tbody id="profileHistoryRows"></tbody>
         </table>
     </div>
@@ -350,6 +345,8 @@ footer{text-align:center;color:var(--muted);padding:15px}
         <li>Add new student records through a validated form.</li>
         <li>Edit and delete student records.</li>
         <li>View individual student profiles and attendance history.</li>
+        <li>Display visual attendance progress indicators.</li>
+        <li>Highlight attendance performance using color-coded progress bars.</li>
     </ul>
 </section>
 
@@ -500,6 +497,31 @@ function getGrade(value) {
     return "D";
 }
 
+/* Commit 60: Determine progress bar color */
+function getAttendanceLevel(value) {
+    if (value >= 90) {
+        return {
+            barClass:"attendance-good",
+            textClass:"attendance-good-text",
+            label:"Excellent"
+        };
+    }
+
+    if (value >= 75) {
+        return {
+            barClass:"attendance-average",
+            textClass:"attendance-average-text",
+            label:"Average"
+        };
+    }
+
+    return {
+        barClass:"attendance-low",
+        textClass:"attendance-low-text",
+        label:"Low"
+    };
+}
+
 function renderStudents() {
     const search = document.getElementById("searchInput").value.toLowerCase();
     const statusFilter = document.getElementById("statusFilter").value;
@@ -542,8 +564,43 @@ function renderStudents() {
         const nameCell = document.createElement("td");
         nameCell.textContent = student.name;
 
+        /* Build visual attendance percentage cell */
         const attendanceCell = document.createElement("td");
-        attendanceCell.textContent = student.attendance + "%";
+        attendanceCell.className = "attendance-cell";
+
+        const attendanceLevel = getAttendanceLevel(student.attendance);
+
+        const attendanceValue = document.createElement("div");
+        attendanceValue.className = "attendance-value";
+
+        const percentageText = document.createElement("span");
+        percentageText.textContent = student.attendance + "%";
+        percentageText.className = attendanceLevel.textClass;
+
+        const levelText = document.createElement("small");
+        levelText.textContent = attendanceLevel.label;
+        levelText.className = attendanceLevel.textClass;
+
+        attendanceValue.append(percentageText,levelText);
+
+        const progressTrack = document.createElement("div");
+        progressTrack.className = "attendance-progress";
+        progressTrack.setAttribute("role","progressbar");
+        progressTrack.setAttribute("aria-valuenow",student.attendance);
+        progressTrack.setAttribute("aria-valuemin","0");
+        progressTrack.setAttribute("aria-valuemax","100");
+        progressTrack.setAttribute(
+            "aria-label",
+            "Attendance percentage for " + student.name
+        );
+
+        const progressFill = document.createElement("div");
+        progressFill.className =
+            "attendance-progress-fill " + attendanceLevel.barClass;
+        progressFill.style.width = student.attendance + "%";
+
+        progressTrack.appendChild(progressFill);
+        attendanceCell.append(attendanceValue,progressTrack);
 
         const gradeCell = document.createElement("td");
         gradeCell.className = "grade";
@@ -624,7 +681,6 @@ function updateDashboard() {
     document.getElementById("lowPercent").textContent = lowRate.toFixed(1)+"%";
 }
 
-// Individual student profile
 function openStudentProfile(roll) {
     const student = students.find(s => s.roll === roll);
     if (!student) return;
@@ -716,7 +772,6 @@ document.getElementById("printProfile").addEventListener("click",function() {
     document.body.classList.remove("profile-print-mode");
 });
 
-// Add student
 document.getElementById("addStudentForm").addEventListener("submit",function(event) {
     event.preventDefault();
 
@@ -777,7 +832,6 @@ document.getElementById("addStudentForm").addEventListener("submit",function(eve
     renderStudents();
 });
 
-// Open edit form
 function openEditForm(roll) {
     const student = students.find(s => s.roll === roll);
     if (!student) return;
@@ -796,7 +850,6 @@ function openEditForm(roll) {
     });
 }
 
-// Save edited student details
 document.getElementById("editStudentForm").addEventListener("submit",function(event) {
     event.preventDefault();
 
@@ -871,14 +924,12 @@ document.getElementById("editStudentForm").addEventListener("submit",function(ev
     renderStudents();
 });
 
-// Cancel edit
 document.getElementById("cancelEdit").addEventListener("click",function() {
     editingOriginalRoll = null;
     document.getElementById("editStudentForm").reset();
     document.getElementById("editPanel").classList.remove("active");
 });
 
-// Delete student
 function deleteStudent(roll) {
     const student = students.find(s => s.roll === roll);
     if (!student) return;
@@ -976,7 +1027,6 @@ document.getElementById("printReport").addEventListener("click",function() {
     window.print();
 });
 
-// Dark mode
 const themeToggle = document.getElementById("themeToggle");
 
 function applyTheme(theme) {
@@ -992,7 +1042,6 @@ themeToggle.addEventListener("click",function() {
     applyTheme(newTheme);
 });
 
-// Initialize application
 loadStudents();
 loadHistory();
 dateInput.value = getLocalDate();
