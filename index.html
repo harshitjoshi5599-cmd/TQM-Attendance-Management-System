@@ -8,110 +8,77 @@
 
 <style>
 :root {
-    --bg:#f4f7fb;
-    --card:#fff;
-    --text:#172033;
-    --muted:#64748b;
-    --border:#dce3ed;
-    --primary:#173b70;
-    --input:#fff;
+    --bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#64748b;
+    --border:#dce3ed;--primary:#173b70;--input:#fff;
     --shadow:0 3px 12px rgba(0,0,0,.06);
 }
 body.dark-mode {
-    --bg:#101827;
-    --card:#1b2738;
-    --text:#edf2f7;
-    --muted:#a8b5c7;
-    --border:#34445a;
-    --primary:#4b91e2;
-    --input:#243247;
+    --bg:#101827;--card:#1b2738;--text:#edf2f7;--muted:#a8b5c7;
+    --border:#34445a;--primary:#4b91e2;--input:#243247;
     --shadow:0 3px 12px rgba(0,0,0,.2);
 }
-* {box-sizing:border-box}
-body {
-    margin:0;padding:20px;background:var(--bg);color:var(--text);
-    font-family:Arial,sans-serif;transition:background .25s,color .25s;
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:background .25s,color .25s}
+.container{max-width:1200px;margin:auto}
+header{background:var(--primary);color:white;padding:25px;border-radius:12px;margin-bottom:22px}
+header h1{margin:0 0 8px}
+header p{margin:0}
+.top-actions{display:flex;justify-content:flex-end;margin-bottom:15px}
+.action-button{padding:11px 18px;margin:4px;border:0;border-radius:7px;background:#173b70;color:white;cursor:pointer;font-size:14px}
+.action-button:hover{background:#2878c7}
+.theme-button{background:#27364b}
+.section{background:var(--card);padding:22px;border-radius:12px;margin-bottom:22px;box-shadow:var(--shadow);border:1px solid var(--border)}
+h2,h3{color:var(--text)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.stat-card{background:var(--card);border:1px solid var(--border);padding:20px;border-radius:10px;box-shadow:var(--shadow)}
+.stat-card h3{font-size:14px;color:var(--muted);margin:0 0 12px}
+.stat-card p{font-size:27px;font-weight:bold;margin:0}
+.chart-row{display:flex;align-items:center;gap:12px;margin:15px 0}
+.chart-label{width:85px;color:var(--muted)}
+.chart-track{flex:1;height:17px;background:var(--border);border-radius:20px;overflow:hidden}
+.chart-fill{height:100%;border-radius:20px;transition:width .3s}
+.present-fill{background:#16a36a}
+.absent-fill{background:#e05252}
+.low-fill{background:#e5a12c}
+.chart-value{width:45px;text-align:right;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px}
+input,select{padding:11px;border:1px solid var(--border);border-radius:7px;background:var(--input);color:var(--text);font-size:14px}
+input{flex:1;min-width:180px}
+.date-control{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:15px 0;padding:15px;background:var(--bg);border:1px solid var(--border);border-radius:9px}
+.date-control label{font-weight:bold}
+.date-control input{max-width:220px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
+.form-field{display:flex;flex-direction:column;gap:7px}
+.form-field label{font-weight:bold;font-size:14px}
+.form-field input,.form-field select{width:100%;min-width:0}
+.form-submit{margin:0;min-height:40px}
+.form-message{font-weight:bold;margin:12px 0 0;min-height:18px}
+.form-message.success{color:#16a36a}
+.form-message.error{color:#e05252}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:13px;border-bottom:1px solid var(--border);text-align:left}
+th{background:var(--primary);color:white}
+td{color:var(--text)}
+.table-wrapper{overflow-x:auto}
+.status-select{min-width:105px}
+.grade{font-weight:bold}
+.legend{color:var(--muted);font-size:13px;margin-bottom:15px}
+.note,.muted{color:var(--muted)}
+.objectives li{margin:10px 0}
+footer{text-align:center;color:var(--muted);padding:15px}
+@media(max-width:600px){
+    body{padding:10px}
+    header,.section{padding:16px}
+    .controls{flex-direction:column}
+    .controls input,.controls select{width:100%}
+    .date-control{align-items:flex-start;flex-direction:column}
+    .form-grid{grid-template-columns:1fr}
 }
-.container {max-width:1200px;margin:auto}
-header {
-    background:var(--primary);color:white;padding:25px;
-    border-radius:12px;margin-bottom:22px;
-}
-header h1 {margin:0 0 8px}
-header p {margin:0}
-.top-actions {display:flex;justify-content:flex-end;margin-bottom:15px}
-.action-button {
-    padding:11px 18px;margin:4px;border:0;border-radius:7px;
-    background:#173b70;color:white;cursor:pointer;font-size:14px;
-}
-.action-button:hover {background:#2878c7}
-.theme-button {background:#27364b}
-.section {
-    background:var(--card);padding:22px;border-radius:12px;
-    margin-bottom:22px;box-shadow:var(--shadow);border:1px solid var(--border);
-}
-h2,h3 {color:var(--text)}
-.cards {
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-    gap:15px;
-}
-.stat-card {
-    background:var(--card);border:1px solid var(--border);
-    padding:20px;border-radius:10px;box-shadow:var(--shadow);
-}
-.stat-card h3 {font-size:14px;color:var(--muted);margin:0 0 12px}
-.stat-card p {font-size:27px;font-weight:bold;margin:0}
-.chart-row {display:flex;align-items:center;gap:12px;margin:15px 0}
-.chart-label {width:85px;color:var(--muted)}
-.chart-track {
-    flex:1;height:17px;background:var(--border);
-    border-radius:20px;overflow:hidden;
-}
-.chart-fill {height:100%;border-radius:20px;transition:width .3s}
-.present-fill {background:#16a36a}
-.absent-fill {background:#e05252}
-.low-fill {background:#e5a12c}
-.chart-value {width:45px;text-align:right;color:var(--muted)}
-.controls {
-    display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px;
-}
-input,select {
-    padding:11px;border:1px solid var(--border);border-radius:7px;
-    background:var(--input);color:var(--text);font-size:14px;
-}
-input {flex:1;min-width:180px}
-.date-control {
-    display:flex;align-items:center;flex-wrap:wrap;gap:12px;
-    margin:15px 0;padding:15px;background:var(--bg);
-    border:1px solid var(--border);border-radius:9px;
-}
-.date-control label {font-weight:bold}
-.date-control input {max-width:220px}
-table {width:100%;border-collapse:collapse;min-width:750px}
-th,td {
-    padding:13px;border-bottom:1px solid var(--border);text-align:left;
-}
-th {background:var(--primary);color:white}
-td {color:var(--text)}
-.table-wrapper {overflow-x:auto}
-.status-select {min-width:105px}
-.grade {font-weight:bold}
-.legend {color:var(--muted);font-size:13px;margin-bottom:15px}
-.note,.muted {color:var(--muted)}
-.objectives li {margin:10px 0}
-footer {text-align:center;color:var(--muted);padding:15px}
-@media(max-width:600px) {
-    body {padding:10px}
-    header,.section {padding:16px}
-    .controls {flex-direction:column}
-    .controls input,.controls select {width:100%}
-    .date-control {align-items:flex-start;flex-direction:column}
-}
-@media print {
-    body {background:white!important;color:black!important}
-    .top-actions,.controls,.action-button,.date-control {display:none!important}
-    .section,.stat-card {box-shadow:none;border:1px solid #ccc}
-    .section,.stat-card,td,h2,h3 {color:black!important}
+@media print{
+    body{background:white!important;color:black!important}
+    .top-actions,.controls,.action-button,.date-control,.add-student-section{display:none!important}
+    .section,.stat-card{box-shadow:none;border:1px solid #ccc}
+    .section,.stat-card,td,h2,h3{color:black!important}
 }
 </style>
 </head>
@@ -158,6 +125,39 @@ footer {text-align:center;color:var(--muted);padding:15px}
     </div>
 </section>
 
+<section class="section add-student-section">
+    <h2>➕ Add New Student</h2>
+    <p class="note">Enter the student's details to add them to the attendance register.</p>
+
+    <form id="addStudentForm">
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="newRoll">Roll Number</label>
+                <input type="number" id="newRoll" min="1" step="1" placeholder="e.g. 126" required>
+            </div>
+            <div class="form-field">
+                <label for="newName">Student Name</label>
+                <input type="text" id="newName" maxlength="60" placeholder="Enter full name" required>
+            </div>
+            <div class="form-field">
+                <label for="newAttendance">Attendance Percentage</label>
+                <input type="number" id="newAttendance" min="0" max="100" step="1" value="0" required>
+            </div>
+            <div class="form-field">
+                <label for="newStatus">Today's Status</label>
+                <select id="newStatus">
+                    <option value="present">Present</option>
+                    <option value="absent">Absent</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <button type="submit" class="action-button form-submit">Add Student</button>
+            </div>
+        </div>
+        <p id="addStudentMessage" class="form-message" aria-live="polite"></p>
+    </form>
+</section>
+
 <section class="section">
     <h2>Attendance Records</h2>
     <p class="legend">🟢 Present | 🔴 Absent | 🟠 Low attendance (below 75%)</p>
@@ -170,20 +170,17 @@ footer {text-align:center;color:var(--muted);padding:15px}
 
     <div class="controls">
         <input type="text" id="searchInput" placeholder="Search by student name or roll number">
-
         <select id="statusFilter">
             <option value="all">All Status</option>
             <option value="present">Present</option>
             <option value="absent">Absent</option>
         </select>
-
         <select id="percentageFilter">
             <option value="all">All Attendance %</option>
             <option value="below75">Below 75%</option>
             <option value="75to89">75% - 89%</option>
             <option value="90above">90% and Above</option>
         </select>
-
         <select id="sortOption">
             <option value="name">Sort by Name</option>
             <option value="roll">Sort by Roll Number</option>
@@ -211,7 +208,7 @@ footer {text-align:center;color:var(--muted);padding:15px}
     </div>
 
     <p id="noResults" class="muted" style="display:none">No student records found.</p>
-    <p class="note">Attendance for each date is saved separately in this browser using LocalStorage.</p>
+    <p class="note">Student and date-wise attendance records are saved in this browser using LocalStorage.</p>
 </section>
 
 <section class="section objectives">
@@ -225,6 +222,7 @@ footer {text-align:center;color:var(--muted);padding:15px}
         <li>Provide a user-friendly interface with dark mode.</li>
         <li>Filter students by attendance percentage.</li>
         <li>Maintain attendance records date-wise.</li>
+        <li>Add new student records through a validated form.</li>
     </ul>
 </section>
 
@@ -235,8 +233,9 @@ footer {text-align:center;color:var(--muted);padding:15px}
 const STORAGE_KEY = "tqmAttendanceData";
 const HISTORY_KEY = "tqmAttendanceHistory";
 const THEME_KEY = "tqmTheme";
+const STUDENTS_KEY = "tqmStudentRecords";
 
-const students = [
+let students = [
     {roll:101,name:"Aarav Sharma",attendance:95,status:"present"},
     {roll:102,name:"Priya Singh",attendance:88,status:"present"},
     {roll:103,name:"Rahul Verma",attendance:72,status:"absent"},
@@ -275,6 +274,35 @@ function getLocalDate() {
     return `${year}-${month}-${day}`;
 }
 
+function loadStudents() {
+    try {
+        const savedStudents = JSON.parse(localStorage.getItem(STUDENTS_KEY));
+        if (Array.isArray(savedStudents)) {
+            const validStudents = savedStudents.filter(student =>
+                student &&
+                Number.isInteger(Number(student.roll)) &&
+                typeof student.name === "string" &&
+                Number.isFinite(Number(student.attendance))
+            );
+
+            if (validStudents.length) {
+                students = validStudents.map(student => ({
+                    roll:Number(student.roll),
+                    name:student.name,
+                    attendance:Math.min(100,Math.max(0,Number(student.attendance))),
+                    status:student.status === "present" ? "present" : "absent"
+                }));
+            }
+        }
+    } catch(error) {
+        console.error("Could not load student records:",error);
+    }
+}
+
+function saveStudents() {
+    localStorage.setItem(STUDENTS_KEY,JSON.stringify(students));
+}
+
 let attendanceHistory = {};
 
 function loadHistory() {
@@ -285,7 +313,6 @@ function loadHistory() {
         console.error("Could not load attendance history:",error);
     }
 
-    // Migrate earlier attendance records into today's date.
     if (!Object.keys(attendanceHistory).length) {
         try {
             const oldData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
@@ -331,7 +358,6 @@ function saveAttendance() {
     attendanceHistory[selectedDate] = dailyRecord;
     saveHistory();
 
-    // Keep older single-date storage compatible.
     if (selectedDate === getLocalDate()) {
         localStorage.setItem(STORAGE_KEY,JSON.stringify(dailyRecord));
     }
@@ -383,19 +409,34 @@ function renderStudents() {
     filtered.forEach(student => {
         const row = document.createElement("tr");
 
-        row.innerHTML = `
-            <td>${student.roll}</td>
-            <td>${student.name}</td>
-            <td>${student.attendance}%</td>
-            <td class="grade">${getGrade(student.attendance)}</td>
-            <td>
-                <select class="status-select" data-roll="${student.roll}">
-                    <option value="present" ${student.status==="present"?"selected":""}>Present</option>
-                    <option value="absent" ${student.status==="absent"?"selected":""}>Absent</option>
-                </select>
-            </td>
-        `;
+        const rollCell = document.createElement("td");
+        rollCell.textContent = student.roll;
 
+        const nameCell = document.createElement("td");
+        nameCell.textContent = student.name;
+
+        const attendanceCell = document.createElement("td");
+        attendanceCell.textContent = student.attendance + "%";
+
+        const gradeCell = document.createElement("td");
+        gradeCell.className = "grade";
+        gradeCell.textContent = getGrade(student.attendance);
+
+        const statusCell = document.createElement("td");
+        const statusSelect = document.createElement("select");
+        statusSelect.className = "status-select";
+        statusSelect.dataset.roll = student.roll;
+
+        ["present","absent"].forEach(status => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status === "present" ? "Present" : "Absent";
+            option.selected = student.status === status;
+            statusSelect.appendChild(option);
+        });
+
+        statusCell.appendChild(statusSelect);
+        row.append(rollCell,nameCell,attendanceCell,gradeCell,statusCell);
         tableBody.appendChild(row);
     });
 
@@ -410,7 +451,9 @@ function updateDashboard() {
     const present = students.filter(s => s.status==="present").length;
     const absent = total-present;
     const low = students.filter(s => s.attendance<75).length;
-    const average = students.reduce((sum,s) => sum+s.attendance,0)/total;
+    const average = total
+        ? students.reduce((sum,s) => sum+s.attendance,0)/total
+        : 0;
 
     document.getElementById("totalStudents").textContent = total;
     document.getElementById("presentCount").textContent = present;
@@ -418,9 +461,9 @@ function updateDashboard() {
     document.getElementById("lowCount").textContent = low;
     document.getElementById("overallRate").textContent = average.toFixed(1)+"%";
 
-    const presentRate = present/total*100;
-    const absentRate = absent/total*100;
-    const lowRate = low/total*100;
+    const presentRate = total ? present/total*100 : 0;
+    const absentRate = total ? absent/total*100 : 0;
+    const lowRate = total ? low/total*100 : 0;
 
     document.getElementById("presentBar").style.width = presentRate+"%";
     document.getElementById("absentBar").style.width = absentRate+"%";
@@ -430,6 +473,74 @@ function updateDashboard() {
     document.getElementById("absentPercent").textContent = absentRate.toFixed(1)+"%";
     document.getElementById("lowPercent").textContent = lowRate.toFixed(1)+"%";
 }
+
+// Add a new student
+document.getElementById("addStudentForm").addEventListener("submit",function(event) {
+    event.preventDefault();
+
+    const roll = Number(document.getElementById("newRoll").value);
+    const name = document.getElementById("newName").value.trim();
+    const attendance = Number(document.getElementById("newAttendance").value);
+    const status = document.getElementById("newStatus").value;
+    const message = document.getElementById("addStudentMessage");
+
+    message.textContent = "";
+    message.className = "form-message";
+
+    if (!Number.isInteger(roll) || roll <= 0) {
+        message.textContent = "Please enter a valid positive whole-number roll number.";
+        message.classList.add("error");
+        return;
+    }
+
+    if (name.length < 2) {
+        message.textContent = "Student name must contain at least 2 characters.";
+        message.classList.add("error");
+        return;
+    }
+
+    if (!Number.isFinite(attendance) || attendance < 0 || attendance > 100) {
+        message.textContent = "Attendance must be between 0 and 100.";
+        message.classList.add("error");
+        return;
+    }
+
+    if (students.some(student => student.roll === roll)) {
+        message.textContent = "This roll number already exists. Please use a unique roll number.";
+        message.classList.add("error");
+        return;
+    }
+
+    const newStudent = {
+        roll,
+        name,
+        attendance,
+        status:status === "present" ? "present" : "absent"
+    };
+
+    students.push(newStudent);
+    saveStudents();
+
+    // Save the new student's status for the currently selected date.
+    if (!attendanceHistory[dateInput.value]) {
+        attendanceHistory[dateInput.value] = {};
+    }
+    attendanceHistory[dateInput.value][roll] = newStudent.status;
+    saveHistory();
+
+    if (dateInput.value === getLocalDate()) {
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(attendanceHistory[dateInput.value]));
+    }
+
+    this.reset();
+    document.getElementById("newAttendance").value = "0";
+    document.getElementById("newStatus").value = "present";
+
+    message.textContent = name + " has been added successfully!";
+    message.classList.add("success");
+
+    renderStudents();
+});
 
 tableBody.addEventListener("change",function(event) {
     if (event.target.classList.contains("status-select")) {
@@ -474,11 +585,9 @@ document.getElementById("downloadCSV").addEventListener("click",function() {
     const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-
     link.href = url;
     link.download = "attendance-"+dateInput.value+".csv";
     link.click();
-
     setTimeout(() => URL.revokeObjectURL(url),1000);
 });
 
@@ -502,7 +611,8 @@ themeToggle.addEventListener("click",function() {
     applyTheme(newTheme);
 });
 
-// Initialize date-wise attendance
+// Initialize application
+loadStudents();
 loadHistory();
 dateInput.value = getLocalDate();
 loadAttendanceForDate();
