@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173b70">
+<meta name="description" content="TQM Student Attendance Management System with attendance records, reports, alerts and data backup.">
 <title>TQM Attendance Management System</title>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -57,7 +59,7 @@ body.dark .notice{background:#493719;color:#ffe0a0}
 .login-card button{width:100%;margin:8px 0;padding:12px}
 .login-card .demo{background:#eff6ff;padding:12px;border-radius:8px;font-size:13px;line-height:1.8;margin-top:14px}
 .login-error{color:#d63d4d;font-size:13px;min-height:18px}
-.backup-status{padding:12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);margin-top:12px;line-height:1.6}
+.backup-status{padding:12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
 .footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
 @media(max-width:600px){.container{padding:12px}.section{padding:14px}header h1{font-size:19px}}
 @media print{header,.no-print,button{display:none!important}body{background:white;color:black}.section,.stat-card{box-shadow:none;break-inside:avoid}}
@@ -70,18 +72,18 @@ body.dark .notice{background:#493719;color:#ffe0a0}
   <h1>🎓 TQM Attendance</h1>
   <p style="color:#64748b;margin-top:5px">Management System Login</p>
   <form id="loginForm">
-   <label>Username</label>
-   <input id="loginUsername" type="text" placeholder="Enter username" required>
-   <label>Password</label>
-   <input id="loginPassword" type="password" placeholder="Enter password" required>
-   <label>Select Role</label>
+   <label for="loginUsername">Username</label>
+   <input id="loginUsername" type="text" placeholder="Enter username" autocomplete="username" required>
+   <label for="loginPassword">Password</label>
+   <input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" required>
+   <label for="loginRole">Select Role</label>
    <select id="loginRole">
     <option value="admin">Admin</option>
     <option value="faculty">Faculty</option>
     <option value="viewer">Viewer</option>
    </select>
    <button type="submit">Login to Dashboard</button>
-   <p id="loginError" class="login-error"></p>
+   <p id="loginError" class="login-error" role="alert"></p>
   </form>
   <div class="demo">
    <strong>Demo Login Credentials</strong><br>
@@ -124,7 +126,6 @@ body.dark .notice{background:#493719;color:#ffe0a0}
   <div class="stat-card"><h3>Active Alerts</h3><strong id="activeAlerts">0</strong></div>
  </section>
 
- <!-- DATA BACKUP AND RESTORE -->
  <section class="section" id="backupSection">
   <h2>💾 Data Backup & Restore Center</h2>
   <p class="muted">Protect your attendance system data with downloadable backups and recovery tools.</p>
@@ -138,7 +139,7 @@ body.dark .notice{background:#493719;color:#ffe0a0}
    <button onclick="document.getElementById('backupFile').click()">📂 Select Backup File</button>
    <input id="backupFile" type="file" accept=".json,application/json" class="hidden" onchange="previewBackup(event)">
   </div>
-  <div id="backupPreview" class="backup-status">
+  <div id="backupPreview" class="backup-status" aria-live="polite">
    <strong>Backup Status:</strong> No backup file selected.
   </div>
   <div class="toolbar no-print">
@@ -153,8 +154,8 @@ body.dark .notice{background:#493719;color:#ffe0a0}
  <section class="section" id="addStudentSection">
   <h2>➕ Add New Student</h2>
   <div class="toolbar">
-   <input id="newRoll" placeholder="Roll Number">
-   <input id="newName" placeholder="Student Name">
+   <input id="newRoll" placeholder="Roll Number" aria-label="Roll Number">
+   <input id="newName" placeholder="Student Name" aria-label="Student Name">
    <select id="newDepartment">
     <option value="AI/ML">AI/ML</option>
     <option value="Computer Science">Computer Science</option>
@@ -177,7 +178,7 @@ body.dark .notice{background:#493719;color:#ffe0a0}
  <section class="section" id="attendanceSection">
   <h2>📝 Bulk Attendance Management</h2>
   <div class="toolbar">
-   <label>Attendance Date</label><input type="date" id="attendanceDate">
+   <label for="attendanceDate">Attendance Date</label><input type="date" id="attendanceDate">
    <select id="bulkDepartment" onchange="renderBulk()"><option value="">All Departments</option></select>
    <select id="bulkSemester" onchange="renderBulk()">
     <option value="">All Semesters</option>
@@ -282,6 +283,8 @@ body.dark .notice{background:#493719;color:#ffe0a0}
 </div>
 
 <script>
+"use strict";
+
 const STORAGE_STUDENTS="tqmStudentRecords";
 const STORAGE_HISTORY="tqmAttendanceHistory";
 const STORAGE_LEGACY="tqmAttendanceData";
@@ -300,33 +303,65 @@ const demoUsers={
  viewer:{username:"viewer",password:"viewer123",role:"Viewer"}
 };
 
-function today(){return new Date().toISOString().slice(0,10)}
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* GENERAL UTILITIES */
+function today(){
+ const now=new Date();
+ const year=now.getFullYear();
+ const month=String(now.getMonth()+1).padStart(2,"0");
+ const day=String(now.getDate()).padStart(2,"0");
+ return `${year}-${month}-${day}`;
 }
-function canEdit(){return currentUser&&["admin","faculty"].includes(currentUser.role)}
-function isAdmin(){return currentUser&&currentUser.role==="admin"}
+
+function isValidDate(value){
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const [year,month,day]=value.split("-").map(Number);
+ const date=new Date(Date.UTC(year,month-1,day));
+ return date.getUTCFullYear()===year&&
+  date.getUTCMonth()===month-1&&date.getUTCDate()===day;
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function canEdit(){
+ return currentUser&&["admin","faculty"].includes(currentUser.role);
+}
+function isAdmin(){
+ return currentUser&&currentUser.role==="admin";
+}
 function requireEdit(){
  if(!canEdit()){alert("Viewer role has read-only access.");return false}
  return true;
 }
+function getDismissed(){
+ try{
+  const value=JSON.parse(localStorage.getItem(STORAGE_DISMISSED)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(error){return []}
+}
 
+/* DATA STORAGE */
 function loadData(){
  try{
   const saved=localStorage.getItem(STORAGE_STUDENTS);
   students=saved?JSON.parse(saved):null;
   if(!Array.isArray(students))students=null;
- }catch(e){students=null}
+ }catch(error){students=null}
 
- try{history=JSON.parse(localStorage.getItem(STORAGE_HISTORY)||"{}")||{}}
- catch(e){history={}}
+ try{
+  history=JSON.parse(localStorage.getItem(STORAGE_HISTORY)||"{}")||{};
+ }catch(error){history={}}
 
  if(!students){
   let legacy=[];
   try{
    legacy=JSON.parse(localStorage.getItem(STORAGE_LEGACY)||"[]");
    if(!Array.isArray(legacy))legacy=[];
-  }catch(e){legacy=[]}
+  }catch(error){legacy=[]}
+
   students=legacy.length?legacy:[
    {roll:"101",name:"Aarav Sharma",attendance:88,department:"AI/ML",semester:"5",section:"A"},
    {roll:"102",name:"Priya Verma",attendance:92,department:"Computer Science",semester:"5",section:"A"},
@@ -334,76 +369,106 @@ function loadData(){
    {roll:"104",name:"Ananya Gupta",attendance:72,department:"Information Technology",semester:"3",section:"A"},
    {roll:"105",name:"Karan Joshi",attendance:45,department:"Electronics",semester:"3",section:"B"}
   ];
-  saveStudents();
  }
 
- students=students.map(s=>({
-  roll:String(s.roll??""),name:String(s.name??""),
+ students=students.filter(s=>s&&typeof s==="object"&&!Array.isArray(s))
+ .map(s=>({
+  roll:String(s.roll??"").trim(),
+  name:String(s.name??"").trim(),
   attendance:Number(s.attendance??0),
-  department:s.department||"AI/ML",
+  department:String(s.department||"AI/ML"),
   semester:String(s.semester||"1"),
   section:String(s.section||"A"),
   status:s.status||"present"
  }));
- if(!history||typeof history!=="object"||Array.isArray(history))history={};
- saveStudents();saveHistory();
-}
-function saveStudents(){localStorage.setItem(STORAGE_STUDENTS,JSON.stringify(students))}
-function saveHistory(){localStorage.setItem(STORAGE_HISTORY,JSON.stringify(history))}
-function saveAll(){saveStudents();saveHistory()}
 
+ if(!history||typeof history!=="object"||Array.isArray(history))history={};
+
+ saveAll();
+}
+
+function saveStudents(){
+ localStorage.setItem(STORAGE_STUDENTS,JSON.stringify(students));
+}
+function saveHistory(){
+ localStorage.setItem(STORAGE_HISTORY,JSON.stringify(history));
+}
+function saveAll(){
+ saveStudents();
+ saveHistory();
+}
+
+/* ATTENDANCE CALCULATIONS */
 function getAttendance(student){
  let present=0,total=0;
  Object.keys(history).forEach(date=>{
   const status=history[date]&&history[date][student.roll];
   if(status==="present"||status==="absent"){
-   total++;if(status==="present")present++;
+   total++;
+   if(status==="present")present++;
   }
  });
  return total?Math.round(present/total*100):Number(student.attendance||0);
 }
+
 function statusForDate(roll,date){
  return history[date]&&history[date][roll]?history[date][roll]:"not marked";
 }
+
 function setStatus(roll,status,date){
  if(!requireEdit())return;
  if(!["present","absent","not marked"].includes(status))return;
+ if(!isValidDate(date)){alert("Please select a valid attendance date.");return}
+ if(!students.some(s=>s.roll===roll))return;
+
  if(!history[date])history[date]={};
  if(status==="not marked")delete history[date][roll];
  else history[date][roll]=status;
+
  const student=students.find(s=>s.roll===roll);
  if(student)student.status=status;
- saveAll();refreshAll();
+
+ saveAll();
+ refreshAll();
 }
 
+/* LOGIN AND USER ROLES */
 function login(event){
  event.preventDefault();
  const username=document.getElementById("loginUsername").value.trim();
  const password=document.getElementById("loginPassword").value;
  const role=document.getElementById("loginRole").value;
  const account=demoUsers[role];
+
  if(!account||username!==account.username||password!==account.password){
   document.getElementById("loginError").textContent="Invalid username, password or selected role.";
   return;
  }
+
  currentUser={username,role,display:account.role};
  sessionStorage.setItem("tqmDemoSession",JSON.stringify(currentUser));
  showApp();
 }
+
 function showApp(){
  document.getElementById("loginScreen").classList.add("hidden");
  document.getElementById("mainApp").classList.remove("hidden");
  document.getElementById("welcomeText").textContent="Welcome, "+currentUser.display;
  document.getElementById("roleBadge").textContent=currentUser.display+" Role";
+
  document.getElementById("addStudentSection").classList.toggle("hidden",!isAdmin());
  document.getElementById("attendanceSection").classList.toggle("hidden",!canEdit());
  document.getElementById("backupSection").classList.toggle("hidden",!isAdmin());
+
  const date=today();
  document.getElementById("attendanceDate").value=date;
  document.getElementById("reportDate").value=date;
  document.getElementById("reportMonth").value=date.slice(0,7);
- applyTheme();refreshAll();
+
+ applyTheme();
+ refreshAll();
 }
+
 function logout(){
  sessionStorage.removeItem("tqmDemoSession");
  currentUser=null;
@@ -413,106 +478,184 @@ function logout(){
  document.getElementById("loginError").textContent="";
 }
 
+/* STUDENT MANAGEMENT */
 function addStudent(){
  if(!isAdmin()){alert("Only Admin can add students.");return}
+
  const roll=document.getElementById("newRoll").value.trim();
  const name=document.getElementById("newName").value.trim();
  const department=document.getElementById("newDepartment").value;
  const semester=document.getElementById("newSemester").value;
  const section=document.getElementById("newSection").value.trim()||"A";
+
  if(!roll||!name){alert("Please enter roll number and student name.");return}
  if(students.some(s=>s.roll.toLowerCase()===roll.toLowerCase())){
   alert("This roll number already exists.");return;
  }
+
  students.push({roll,name,department,semester,section,attendance:0,status:"not marked"});
- saveStudents();
+ try{
+  saveStudents();
+ }catch(error){
+  students.pop();
+  alert("Unable to save student. Browser storage may be full.");
+  return;
+ }
+
  document.getElementById("newRoll").value="";
  document.getElementById("newName").value="";
  document.getElementById("newSection").value="A";
  refreshAll();
 }
+
 function deleteStudent(roll){
  if(!isAdmin()){alert("Only Admin can delete students.");return}
  if(!confirm("Delete student "+roll+" and their attendance records?"))return;
+
+ const previousStudents=students;
+ const previousHistory=history;
  students=students.filter(s=>s.roll!==roll);
- Object.keys(history).forEach(date=>{if(history[date])delete history[date][roll]});
- saveAll();refreshAll();
+
+ const updatedHistory={};
+ Object.keys(history).forEach(date=>{
+  updatedHistory[date]={...history[date]};
+  delete updatedHistory[date][roll];
+ });
+ history=updatedHistory;
+
+ try{
+  saveAll();
+ }catch(error){
+  students=previousStudents;
+  history=previousHistory;
+  alert("Unable to delete student because storage could not be updated.");
+  return;
+ }
+ refreshAll();
 }
+
+/* FILTERS AND BULK ATTENDANCE */
 function getFilteredStudents(prefix){
  const department=document.getElementById(prefix+"Department")?.value||"";
  const semester=document.getElementById(prefix+"Semester")?.value||"";
  const section=document.getElementById(prefix+"Section")?.value||"";
+
  return students.filter(s=>
   (!department||s.department===department)&&
   (!semester||s.semester===semester)&&
   (!section||s.section===section)
  );
 }
+
 function renderBulk(){
  const list=getFilteredStudents("bulk");
  document.getElementById("bulkTable").innerHTML=list.map(s=>`
-  <tr><td><input type="checkbox" class="bulk-check" value="${escapeHTML(s.roll)}"></td>
-  <td>${escapeHTML(s.roll)}</td><td>${escapeHTML(s.name)}</td>
-  <td>${escapeHTML(s.department)}</td><td>${escapeHTML(s.semester)}</td>
-  <td>${escapeHTML(s.section)}</td></tr>`).join("");
+  <tr>
+   <td><input type="checkbox" class="bulk-check" value="${escapeHTML(s.roll)}" aria-label="Select ${escapeHTML(s.name)}"></td>
+   <td>${escapeHTML(s.roll)}</td>
+   <td>${escapeHTML(s.name)}</td>
+   <td>${escapeHTML(s.department)}</td>
+   <td>${escapeHTML(s.semester)}</td>
+   <td>${escapeHTML(s.section)}</td>
+  </tr>`).join("");
 }
+
 function selectVisible(value){
  if(!requireEdit())return;
  document.querySelectorAll(".bulk-check").forEach(c=>c.checked=value);
 }
+
 function bulkMark(status){
  if(!requireEdit())return;
+ if(!["present","absent"].includes(status))return;
+
  const selected=[...document.querySelectorAll(".bulk-check:checked")].map(c=>c.value);
  if(!selected.length){alert("Please select at least one student.");return}
+
  const date=document.getElementById("attendanceDate").value||today();
- if(!history[date])history[date]={};
- selected.forEach(roll=>history[date][roll]=status);
- saveHistory();refreshAll();
+ if(!isValidDate(date)){alert("Please select a valid attendance date.");return}
+
+ const previous=history;
+ const updated=JSON.parse(JSON.stringify(history));
+ if(!updated[date])updated[date]={};
+
+ selected.forEach(roll=>{
+  if(students.some(s=>s.roll===roll))updated[date][roll]=status;
+ });
+
+ history=updated;
+ try{
+  saveHistory();
+ }catch(error){
+  history=previous;
+  alert("Unable to save attendance. Please check browser storage.");
+  return;
+ }
+
+ refreshAll();
  alert(selected.length+" student(s) marked "+status+".");
 }
 
+/* STUDENT RECORDS */
 function renderRecords(){
  const search=document.getElementById("searchInput").value.toLowerCase();
  const department=document.getElementById("filterDepartment").value;
  const semester=document.getElementById("filterSemester").value;
  const section=document.getElementById("filterSection").value;
  const sort=document.getElementById("sortRecords").value;
+
  let list=students.filter(s=>
   (s.name.toLowerCase().includes(search)||s.roll.toLowerCase().includes(search))&&
   (!department||s.department===department)&&
   (!semester||s.semester===semester)&&
   (!section||s.section===section)
  );
+
  list.sort((a,b)=>{
   if(sort==="attendance")return getAttendance(b)-getAttendance(a);
   if(sort==="roll")return a.roll.localeCompare(b.roll,undefined,{numeric:true});
   return a.name.localeCompare(b.name);
  });
+
  const date=document.getElementById("attendanceDate").value||today();
+
  document.getElementById("recordsTable").innerHTML=list.map(s=>{
-  const percentage=getAttendance(s),status=statusForDate(s.roll,date);
+  const percentage=getAttendance(s);
+  const status=statusForDate(s.roll,date);
+
   return `<tr>
-   <td>${escapeHTML(s.roll)}</td><td>${escapeHTML(s.name)}</td>
-   <td>${escapeHTML(s.department)}</td><td>${escapeHTML(s.semester)}</td>
-   <td>${escapeHTML(s.section)}</td><td>${percentage}%</td><td>
-   ${canEdit()?`<select onchange="setStatus('${escapeHTML(s.roll)}',this.value,'${date}')">
+   <td>${escapeHTML(s.roll)}</td>
+   <td>${escapeHTML(s.name)}</td>
+   <td>${escapeHTML(s.department)}</td>
+   <td>${escapeHTML(s.semester)}</td>
+   <td>${escapeHTML(s.section)}</td>
+   <td>${percentage}%</td>
+   <td>
+   ${canEdit()?`<select aria-label="Attendance status for ${escapeHTML(s.name)}" onchange="setStatus('${escapeHTML(s.roll)}',this.value,'${date}')">
     <option value="not marked" ${status==="not marked"?"selected":""}>Not marked</option>
     <option value="present" ${status==="present"?"selected":""}>Present</option>
     <option value="absent" ${status==="absent"?"selected":""}>Absent</option>
    </select>`:`<span class="${status==="present"?"status-present":status==="absent"?"status-absent":""}">${escapeHTML(status)}</span>`}
-   </td><td class="no-print">${isAdmin()?`<button onclick="deleteStudent('${escapeHTML(s.roll)}')">Delete</button>`:"Read only"}</td>
+   </td>
+   <td class="no-print">${isAdmin()?`<button onclick="deleteStudent('${escapeHTML(s.roll)}')">Delete</button>`:"Read only"}</td>
   </tr>`;
  }).join("");
 }
+
+/* DASHBOARD */
 function updateDashboard(){
  const date=document.getElementById("attendanceDate").value||today();
  let present=0,absent=0;
+
  students.forEach(s=>{
   const status=statusForDate(s.roll,date);
   if(status==="present")present++;
   if(status==="absent")absent++;
  });
- const overall=students.length?Math.round(students.reduce((sum,s)=>sum+getAttendance(s),0)/students.length):0;
+
+ const overall=students.length?
+  Math.round(students.reduce((sum,s)=>sum+getAttendance(s),0)/students.length):0;
+
  document.getElementById("totalStudents").textContent=students.length;
  document.getElementById("presentToday").textContent=present;
  document.getElementById("absentToday").textContent=absent;
@@ -521,21 +664,24 @@ function updateDashboard(){
  document.getElementById("departmentCount").textContent=new Set(students.map(s=>s.department)).size;
 }
 
-function getDismissed(){
- try{return JSON.parse(localStorage.getItem(STORAGE_DISMISSED)||"[]")}
- catch(e){return []}
-}
+/* ALERTS */
 function renderAlerts(){
  const department=document.getElementById("alertDepartment").value;
  const semester=document.getElementById("alertSemester").value;
  const dismissed=getDismissed();
+
  const alerts=students.filter(s=>getAttendance(s)<75&&
   (!department||s.department===department)&&
   (!semester||s.semester===semester)&&!dismissed.includes(s.roll)
  );
- document.getElementById("activeAlerts").textContent=students.filter(s=>getAttendance(s)<75&&!dismissed.includes(s.roll)).length;
+
+ document.getElementById("activeAlerts").textContent=
+  students.filter(s=>getAttendance(s)<75&&!dismissed.includes(s.roll)).length;
+
  document.getElementById("alertsList").innerHTML=alerts.length?alerts.map(s=>{
-  const pct=getAttendance(s),critical=pct<60;
+  const pct=getAttendance(s);
+  const critical=pct<60;
+
   return `<div class="alert ${critical?"critical":""}">
    ${isAdmin()?`<button onclick="dismissAlert('${escapeHTML(s.roll)}')">Dismiss</button>`:""}
    <strong>${critical?"🚨 Critical Alert":"⚠️ Attendance Warning"}</strong><br>
@@ -544,45 +690,75 @@ function renderAlerts(){
   </div>`;
  }).join(""):"<p class='muted'>No active low-attendance alerts. Great work!</p>";
 }
+
 function dismissAlert(roll){
  if(!isAdmin()){alert("Only Admin can dismiss alerts.");return}
  const dismissed=getDismissed();
  if(!dismissed.includes(roll))dismissed.push(roll);
- localStorage.setItem(STORAGE_DISMISSED,JSON.stringify(dismissed));
+
+ try{
+  localStorage.setItem(STORAGE_DISMISSED,JSON.stringify(dismissed));
+ }catch(error){
+  alert("Unable to save alert settings.");
+  return;
+ }
  renderAlerts();
 }
+
 function resetDismissedAlerts(){
  if(!isAdmin()){alert("Only Admin can reset alerts.");return}
- localStorage.removeItem(STORAGE_DISMISSED);renderAlerts();
+ localStorage.removeItem(STORAGE_DISMISSED);
+ renderAlerts();
 }
 
+/* CSV EXPORT */
 function downloadCSVRows(filename,rows){
  if(!rows.length){alert("No data available to export.");return}
- const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+
+ const csv=rows.map(row=>row.map(value=>
+  '"'+String(value??"").replace(/"/g,'""')+'"'
+ ).join(",")).join("\r\n");
+
  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
  const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download=filename;a.click();
- URL.revokeObjectURL(url);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download=filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ /* Delay URL cleanup so the browser can start the download. */
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
 function downloadCSV(){
  const rows=[["Roll Number","Name","Department","Semester","Section","Attendance"]];
- students.forEach(s=>rows.push([s.roll,s.name,s.department,s.semester,s.section,getAttendance(s)+"%"]));
+ students.forEach(s=>rows.push([
+  s.roll,s.name,s.department,s.semester,s.section,getAttendance(s)+"%"
+ ]));
  downloadCSVRows("attendance-records.csv",rows);
 }
+
 function downloadAlertsCSV(){
  const rows=[["Roll Number","Name","Department","Semester","Attendance","Alert"]];
  students.filter(s=>getAttendance(s)<75).forEach(s=>rows.push([
-  s.roll,s.name,s.department,s.semester,getAttendance(s)+"%",getAttendance(s)<60?"Critical":"Warning"
+  s.roll,s.name,s.department,s.semester,getAttendance(s)+"%",
+  getAttendance(s)<60?"Critical":"Warning"
  ]));
  downloadCSVRows("low-attendance-alerts.csv",rows);
 }
 
+/* REPORTS */
 function renderReport(){
  const type=document.getElementById("reportType").value;
  const date=document.getElementById("reportDate").value||today();
  const month=document.getElementById("reportMonth").value||date.slice(0,7);
  const roll=document.getElementById("reportRoll").value.trim().toLowerCase();
+
  let rows=[],heading="";
+
  if(type==="daily"){
   heading="Date-wise Attendance: "+date;
   rows=students.map(s=>[s.roll,s.name,s.department,s.semester,statusForDate(s.roll,date)]);
@@ -591,7 +767,9 @@ function renderReport(){
   rows=students.map(s=>{
    let p=0,a=0;
    Object.keys(history).filter(d=>d.startsWith(month)).forEach(d=>{
-    const st=history[d]?.[s.roll];if(st==="present")p++;if(st==="absent")a++;
+    const st=history[d]?.[s.roll];
+    if(st==="present")p++;
+    if(st==="absent")a++;
    });
    const total=p+a;
    return [s.roll,s.name,s.department,s.semester,p,a,total?Math.round(p/total*100)+"%":"No records"];
@@ -609,20 +787,24 @@ function renderReport(){
   });
  }else{
   heading="Semester-wise Summary";
-  rows=[...new Set(students.map(s=>s.semester))].sort().map(sem=>{
+  rows=[...new Set(students.map(s=>s.semester))].sort((a,b)=>Number(a)-Number(b)).map(sem=>{
    const group=students.filter(s=>s.semester===sem);
    const avg=group.length?Math.round(group.reduce((sum,s)=>sum+getAttendance(s),0)/group.length):0;
    return ["Semester "+sem,group.length,avg+"%"];
   });
  }
+
  lastReportRows=[reportHeaders(type),...rows];
+
  document.getElementById("reportOutput").innerHTML=`
   <h3>${escapeHTML(heading)}</h3>
   <div class="table-wrap"><table>
    <thead><tr>${lastReportRows[0].map(h=>`<th>${escapeHTML(h)}</th>`).join("")}</tr></thead>
    <tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${escapeHTML(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
-  </table></div><p class="small muted">Report contains ${rows.length} record(s).</p>`;
+  </table></div>
+  <p class="small muted">Report contains ${rows.length} record(s).</p>`;
 }
+
 function reportHeaders(type){
  if(type==="daily")return ["Roll","Name","Department","Semester","Status"];
  if(type==="monthly")return ["Roll","Name","Department","Semester","Present","Absent","Attendance"];
@@ -630,27 +812,44 @@ function reportHeaders(type){
  if(type==="department")return ["Department","Students","Average Attendance"];
  return ["Semester","Students","Average Attendance"];
 }
-function downloadReportCSV(){downloadCSVRows("attendance-report.csv",lastReportRows)}
 
+function downloadReportCSV(){
+ downloadCSVRows("attendance-report.csv",lastReportRows);
+}
+
+/* FILTER DROPDOWNS */
 function populateFilters(){
  const departments=[...new Set(students.map(s=>s.department))].sort();
  const sections=[...new Set(students.map(s=>s.section))].sort();
+
  ["bulkDepartment","filterDepartment","alertDepartment"].forEach(id=>{
-  const el=document.getElementById(id),old=el.value;
+  const el=document.getElementById(id);
+  const old=el.value;
   el.innerHTML='<option value="">All Departments</option>'+
    departments.map(d=>`<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join("");
   el.value=departments.includes(old)?old:"";
  });
+
  ["bulkSection","filterSection"].forEach(id=>{
-  const el=document.getElementById(id),old=el.value;
+  const el=document.getElementById(id);
+  const old=el.value;
   el.innerHTML='<option value="">All Sections</option>'+
    sections.map(s=>`<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
   el.value=sections.includes(old)?old:"";
  });
 }
+
 function refreshAll(){
- populateFilters();renderBulk();renderRecords();updateDashboard();renderAlerts();renderReport();updateBackupStats();
+ populateFilters();
+ renderBulk();
+ renderRecords();
+ updateDashboard();
+ renderAlerts();
+ renderReport();
+ updateBackupStats();
 }
+
+/* THEME */
 function toggleTheme(){
  document.body.classList.toggle("dark");
  localStorage.setItem(STORAGE_THEME,document.body.classList.contains("dark")?"dark":"light");
@@ -659,7 +858,7 @@ function applyTheme(){
  document.body.classList.toggle("dark",localStorage.getItem(STORAGE_THEME)==="dark");
 }
 
-/* DATA BACKUP FUNCTIONS */
+/* BACKUP AND RESTORE */
 function createBackupObject(){
  return {
   application:"TQM Attendance Management System",
@@ -672,27 +871,33 @@ function createBackupObject(){
   }
  };
 }
+
 function updateBackupStats(){
  const studentCount=document.getElementById("backupStudentCount");
  const dateCount=document.getElementById("backupDateCount");
  if(studentCount)studentCount.textContent=students.length;
  if(dateCount)dateCount.textContent=Object.keys(history).length;
 }
+
 function downloadBackup(){
  if(!isAdmin()){alert("Only Admin can create backups.");return}
+
  try{
   const backup=createBackupObject();
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
+
   a.href=url;
   a.download="TQM_Attendance_Backup_"+today()+".json";
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
   document.getElementById("backupPreview").innerHTML=
-   "<strong>Backup Status:</strong> Backup downloaded successfully.<br>"+
+   "<strong>Backup Status:</strong> Backup download started.<br>"+
    "Students included: "+students.length+
    "<br>Attendance dates included: "+Object.keys(history).length+
    "<br>Created: "+new Date().toLocaleString();
@@ -700,49 +905,106 @@ function downloadBackup(){
   alert("Backup could not be created. Please try again.");
  }
 }
+
 function validateBackup(data){
- if(!data||typeof data!=="object"||Array.isArray(data))return "Invalid JSON backup structure.";
- if(data.application!=="TQM Attendance Management System")return "This file is not a TQM Attendance backup.";
- if(!data.data||typeof data.data!=="object")return "Backup data section is missing.";
- if(!Array.isArray(data.data.students))return "Student records are missing or invalid.";
- if(!data.data.attendanceHistory||typeof data.data.attendanceHistory!=="object"||Array.isArray(data.data.attendanceHistory))return "Attendance history is invalid.";
- if(data.data.dismissedAlerts!==undefined&&!Array.isArray(data.data.dismissedAlerts))return "Dismissed alerts data is invalid.";
+ if(!data||typeof data!=="object"||Array.isArray(data))
+  return "Invalid JSON backup structure.";
+
+ if(data.application!=="TQM Attendance Management System")
+  return "This file is not a TQM Attendance backup.";
+
+ if(data.backupVersion!==1)
+  return "Unsupported backup version.";
+
+ if(!data.data||typeof data.data!=="object"||Array.isArray(data.data))
+  return "Backup data section is missing.";
+
+ if(!Array.isArray(data.data.students))
+  return "Student records are missing or invalid.";
+
+ const records=data.data.attendanceHistory;
+ if(!records||typeof records!=="object"||Array.isArray(records))
+  return "Attendance history is invalid.";
+
+ if(data.data.dismissedAlerts!==undefined&&!Array.isArray(data.data.dismissedAlerts))
+  return "Dismissed alerts data is invalid.";
 
  const seen=new Set();
+
  for(const s of data.data.students){
-  if(!s||typeof s!=="object"||Array.isArray(s))return "A student record is invalid.";
-  if(s.roll===undefined||s.name===undefined||String(s.roll).trim()===""||String(s.name).trim()==="")return "A student is missing a roll number or name.";
+  if(!s||typeof s!=="object"||Array.isArray(s))
+   return "A student record is invalid.";
+
+  if(s.roll===undefined||s.name===undefined||
+   String(s.roll).trim()===""||String(s.name).trim()==="")
+   return "A student is missing a roll number or name.";
+
   const roll=String(s.roll).trim().toLowerCase();
+
   if(seen.has(roll))return "Duplicate roll number found: "+s.roll;
   seen.add(roll);
-  if(s.attendance!==undefined&&(!Number.isFinite(Number(s.attendance))||Number(s.attendance)<0||Number(s.attendance)>100))return "Invalid attendance percentage for "+s.roll;
+
+  if(s.attendance!==undefined&&
+   (!Number.isFinite(Number(s.attendance))||Number(s.attendance)<0||Number(s.attendance)>100))
+   return "Invalid attendance percentage for "+s.roll;
+
+  if(s.semester!==undefined&&!/^[1-8]$/.test(String(s.semester)))
+   return "Invalid semester for "+s.roll;
  }
- for(const [date,records] of Object.entries(data.data.attendanceHistory)){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!records||typeof records!=="object"||Array.isArray(records))return "Invalid attendance history format.";
-  for(const status of Object.values(records)){
-   if(status!=="present"&&status!=="absent")return "Invalid attendance status in backup.";
+
+ for(const [date,dayRecords] of Object.entries(records)){
+  if(!isValidDate(date)||!dayRecords||typeof dayRecords!=="object"||Array.isArray(dayRecords))
+   return "Invalid attendance history date or format.";
+
+  for(const [roll,status] of Object.entries(dayRecords)){
+   if(!seen.has(String(roll).toLowerCase()))
+    return "Attendance history contains an unknown student roll number.";
+
+   if(status!=="present"&&status!=="absent")
+    return "Invalid attendance status in backup.";
   }
  }
+
+ const dismissed=data.data.dismissedAlerts||[];
+ for(const roll of dismissed){
+  if(typeof roll!=="string"||!seen.has(roll.toLowerCase()))
+   return "Dismissed alerts contain an invalid student roll number.";
+ }
+
  return null;
 }
+
 async function previewBackup(event){
- if(!isAdmin()){alert("Only Admin can restore backups.");event.target.value="";return}
+ if(!isAdmin()){
+  alert("Only Admin can restore backups.");
+  event.target.value="";
+  return;
+ }
+
  const file=event.target.files&&event.target.files[0];
  pendingBackup=null;
  document.getElementById("restoreButton").disabled=true;
+
  if(!file)return;
+
  if(file.size>10*1024*1024){
-  document.getElementById("backupPreview").textContent="File is too large. Maximum allowed size is 10 MB.";
-  event.target.value="";return;
+  document.getElementById("backupPreview").textContent=
+   "File is too large. Maximum allowed size is 10 MB.";
+  event.target.value="";
+  return;
  }
+
  try{
-  const text=await file.text();
-  const data=JSON.parse(text);
+  const fileText=await file.text();
+  const data=JSON.parse(fileText);
   const error=validateBackup(data);
+
   if(error){
    document.getElementById("backupPreview").textContent="Backup validation failed: "+error;
-   event.target.value="";return;
+   event.target.value="";
+   return;
   }
+
   pendingBackup=data;
   document.getElementById("restoreButton").disabled=false;
   document.getElementById("backupPreview").innerHTML=
@@ -753,35 +1015,50 @@ async function previewBackup(event){
    "Attendance dates: "+Object.keys(data.data.attendanceHistory).length+
    "<br><span class='muted small'>Click Restore Selected Backup when ready.</span>";
  }catch(error){
-  document.getElementById("backupPreview").textContent="Unable to read this file. Please select a valid JSON backup.";
+  document.getElementById("backupPreview").textContent=
+   "Unable to read this file. Please select a valid JSON backup.";
   event.target.value="";
  }
 }
+
 function restoreBackup(){
  if(!isAdmin()){alert("Only Admin can restore backups.");return}
  if(!pendingBackup){alert("Please select and validate a backup file first.");return}
+
  const error=validateBackup(pendingBackup);
- if(error){alert("Backup validation failed: "+error);clearBackupSelection();return}
+ if(error){
+  alert("Backup validation failed: "+error);
+  clearBackupSelection();
+  return;
+ }
+
  const count=pendingBackup.data.students.length;
  const confirmed=confirm(
   "WARNING: Restoring this backup will replace current student records, attendance history and dismissed alerts. "+
   count+" student records will be restored. Continue?"
  );
- if(!confirmed)return;
- try{
-  const restoredStudents=pendingBackup.data.students.map(s=>({
-   roll:String(s.roll).trim(),
-   name:String(s.name).trim(),
-   attendance:Number(s.attendance??0),
-   department:String(s.department||"AI/ML"),
-   semester:String(s.semester||"1"),
-   section:String(s.section||"A"),
-   status:s.status||"present"
-  }));
-  const restoredHistory=JSON.parse(JSON.stringify(pendingBackup.data.attendanceHistory));
-  const restoredDismissed=pendingBackup.data.dismissedAlerts||[];
 
-  // Save the validated backup data to the existing application storage keys.
+ if(!confirmed)return;
+
+ const restoredStudents=pendingBackup.data.students.map(s=>({
+  roll:String(s.roll).trim(),
+  name:String(s.name).trim(),
+  attendance:Number(s.attendance??0),
+  department:String(s.department||"AI/ML"),
+  semester:String(s.semester||"1"),
+  section:String(s.section||"A"),
+  status:s.status||"present"
+ }));
+
+ const restoredHistory=JSON.parse(JSON.stringify(pendingBackup.data.attendanceHistory));
+ const restoredDismissed=pendingBackup.data.dismissedAlerts||[];
+
+ /* Keep previous values so a failed save can be rolled back. */
+ const oldStudents=localStorage.getItem(STORAGE_STUDENTS);
+ const oldHistory=localStorage.getItem(STORAGE_HISTORY);
+ const oldDismissed=localStorage.getItem(STORAGE_DISMISSED);
+
+ try{
   localStorage.setItem(STORAGE_STUDENTS,JSON.stringify(restoredStudents));
   localStorage.setItem(STORAGE_HISTORY,JSON.stringify(restoredHistory));
   localStorage.setItem(STORAGE_DISMISSED,JSON.stringify(restoredDismissed));
@@ -789,37 +1066,68 @@ function restoreBackup(){
   students=restoredStudents;
   history=restoredHistory;
   pendingBackup=null;
+
   document.getElementById("backupFile").value="";
   document.getElementById("restoreButton").disabled=true;
-  document.getElementById("backupPreview").textContent="Backup restored successfully. Your dashboard has been updated.";
+  document.getElementById("backupPreview").textContent=
+   "Backup restored successfully. Your dashboard has been updated.";
+
   refreshAll();
   alert("Backup restored successfully!");
  }catch(error){
-  alert("Restore failed. Your browser may not have enough storage space.");
+  /* Attempt to restore the original saved data. */
+  try{
+   if(oldStudents===null)localStorage.removeItem(STORAGE_STUDENTS);
+   else localStorage.setItem(STORAGE_STUDENTS,oldStudents);
+
+   if(oldHistory===null)localStorage.removeItem(STORAGE_HISTORY);
+   else localStorage.setItem(STORAGE_HISTORY,oldHistory);
+
+   if(oldDismissed===null)localStorage.removeItem(STORAGE_DISMISSED);
+   else localStorage.setItem(STORAGE_DISMISSED,oldDismissed);
+  }catch(rollbackError){
+   console.error("Storage rollback failed:",rollbackError);
+  }
+
+  alert("Restore failed. The system attempted to preserve the previous saved data. Please check browser storage.");
  }
 }
+
 function clearBackupSelection(){
  pendingBackup=null;
  document.getElementById("backupFile").value="";
  document.getElementById("restoreButton").disabled=true;
- document.getElementById("backupPreview").textContent="Backup Status: No backup file selected.";
+ document.getElementById("backupPreview").textContent=
+  "Backup Status: No backup file selected.";
 }
 
 /* INITIALIZATION */
 document.getElementById("loginForm").addEventListener("submit",login);
+
 document.getElementById("attendanceDate").addEventListener("change",()=>{
- renderBulk();renderRecords();updateDashboard();
+ renderBulk();
+ renderRecords();
+ updateDashboard();
 });
+
 document.getElementById("reportDate").addEventListener("change",renderReport);
 document.getElementById("reportMonth").addEventListener("change",renderReport);
 
 loadData();
+
 try{
  const savedSession=JSON.parse(sessionStorage.getItem("tqmDemoSession")||"null");
- if(savedSession&&demoUsers[savedSession.role]&&savedSession.username===demoUsers[savedSession.role].username){
-  currentUser=savedSession;showApp();
+
+ if(savedSession&&demoUsers[savedSession.role]&&
+  savedSession.username===demoUsers[savedSession.role].username){
+  currentUser={
+   username:savedSession.username,
+   role:savedSession.role,
+   display:demoUsers[savedSession.role].role
+  };
+  showApp();
  }
-}catch(e){
+}catch(error){
  sessionStorage.removeItem("tqmDemoSession");
 }
 </script>
