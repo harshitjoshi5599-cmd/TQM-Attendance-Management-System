@@ -5,470 +5,863 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TQM Attendance Management System</title>
 <link rel="stylesheet" href="style.css">
+
 <style>
-:root{--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#64748b;--border:#dce3ed;--primary:#173b70;--accent:#2878c7;--green:#16834a;--red:#d33b45;--orange:#d88719;--shadow:0 5px 18px #1720330c}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-body.dark{--bg:#101827;--card:#1c293b;--text:#edf3fc;--muted:#a7b5c8;--border:#35445a;--primary:#315f9e;--accent:#438fe0;--shadow:0 5px 18px #0003}
-header{background:var(--primary);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-header h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#d9e6f7}
-button,input,select{font:inherit}
-button{border:0;border-radius:7px;padding:10px 15px;cursor:pointer;font-weight:600;background:var(--primary);color:white}
-button:hover{filter:brightness(1.13)}
-button.secondary{background:#64748b}button.success{background:var(--green)}button.danger{background:var(--red)}button.warning{background:var(--orange)}button.light{background:#e8eef7;color:#173b70}
-.container{max-width:1450px;margin:25px auto;padding:0 20px}
-.section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:var(--shadow)}
-.section h2{font-size:19px;margin:0 0 17px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
-.stat{background:var(--card);padding:18px;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}
-.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{display:block;font-size:27px;margin-top:8px}
-.form-grid,.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-input,select{width:100%;padding:11px;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--text);min-width:0}
-label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:850px}
-th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--border);font-size:13px}
-th{background:var(--bg);color:var(--muted);white-space:nowrap}
-.progress{height:8px;background:var(--border);border-radius:20px;overflow:hidden;min-width:75px}
-.progress div{height:100%;background:var(--green)}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;background:#e0f2e8;color:#176b3c}
-.pill.absent{background:#fde7e7;color:#a3232b}
-.pill.low{background:#fff0d7;color:#8b5600}
-.muted{color:var(--muted)}
-.bulk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}
-.bulk-toolbar strong{margin-right:auto}
-.check-cell{text-align:center;width:45px}
-input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
-.notice{padding:12px;background:#eaf2ff;color:#17467b;border-radius:8px;font-size:13px;margin:12px 0}
-body.dark .notice{background:#233b59;color:#d5e7ff}
-.report-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
-.report-box{padding:14px;border:1px solid var(--border);border-radius:9px}
-.report-box span{font-size:12px;color:var(--muted)}
-.report-box strong{display:block;font-size:22px;margin-top:6px}
-.report-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.empty{text-align:center;color:var(--muted);padding:25px}
-.alert-card{border:1px solid var(--border);border-left:5px solid var(--orange);padding:14px;border-radius:9px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.alert-card.critical{border-left-color:var(--red)}
-.alert-card strong{display:block;margin-bottom:5px}
-.alert-card small{color:var(--muted)}
-.alert-count{font-size:13px;color:var(--muted)}
-.hidden{display:none!important}
-footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
-@media(max-width:600px){header h1{font-size:20px}.container{padding:0 12px}.section{padding:15px}.stat strong{font-size:23px}}
-@media print{header button,.actions,.filters,.bulk-toolbar,.no-print,.alert-card button{display:none!important}body{background:white;color:black}.section,.stat{box-shadow:none;break-inside:avoid}.container{max-width:100%;padding:0}}
+:root {
+    --bg:#f3f6fb; --card:#ffffff; --text:#172033;
+    --muted:#64748b; --border:#dce4ef; --primary:#173b70;
+    --accent:#2878c7; --green:#168653; --red:#d63d4d;
+    --orange:#d97706; --shadow:0 5px 20px rgba(20,40,80,.07);
+}
+* { box-sizing:border-box; }
+body {
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+}
+body.dark {
+    --bg:#111827; --card:#1f2937; --text:#f3f4f6;
+    --muted:#aab5c5; --border:#374151; --primary:#315b91;
+    --accent:#4b9bea; --shadow:0 5px 20px rgba(0,0,0,.2);
+}
+button,input,select { font:inherit; }
+button {
+    border:0; border-radius:7px; padding:10px 15px;
+    background:var(--primary); color:white; cursor:pointer;
+    margin:3px; font-weight:600;
+}
+button:hover { background:var(--accent); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+input,select {
+    padding:10px; border:1px solid var(--border);
+    border-radius:7px; background:var(--card);
+    color:var(--text); max-width:100%;
+}
+input:focus,select:focus { outline:2px solid var(--accent); }
+.container { max-width:1250px; margin:auto; padding:20px; }
+.hidden { display:none!important; }
+.muted { color:var(--muted); }
+.small { font-size:13px; }
+header {
+    background:var(--primary); color:white;
+    padding:17px 22px; display:flex;
+    align-items:center; justify-content:space-between;
+    gap:12px; flex-wrap:wrap;
+}
+header h1 { margin:0; font-size:23px; }
+header p { margin:5px 0 0; font-size:13px; opacity:.85; }
+.header-actions { display:flex; align-items:center; flex-wrap:wrap; }
+.header-actions button { background:#ffffff20; border:1px solid #ffffff55; }
+.role-badge {
+    display:inline-block; background:#e1efff; color:#173b70;
+    padding:6px 11px; border-radius:20px; font-size:12px;
+    font-weight:bold; margin:4px;
+}
+.section {
+    background:var(--card); padding:20px; border-radius:12px;
+    margin:18px 0; box-shadow:var(--shadow);
+    border:1px solid var(--border);
+}
+.section h2 { margin:0 0 15px; font-size:19px; }
+.cards {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:14px; margin:20px 0;
+}
+.stat-card {
+    background:var(--card); padding:18px; border-radius:11px;
+    box-shadow:var(--shadow); border:1px solid var(--border);
+}
+.stat-card h3 { font-size:13px; color:var(--muted); margin:0 0 10px; }
+.stat-card strong { font-size:27px; }
+.toolbar {
+    display:flex; gap:9px; flex-wrap:wrap;
+    align-items:center; margin:12px 0;
+}
+.toolbar input,.toolbar select { flex:1; min-width:140px; }
+table { width:100%; border-collapse:collapse; min-width:680px; }
+th,td {
+    padding:12px 10px; border-bottom:1px solid var(--border);
+    text-align:left; font-size:13px;
+}
+th { background:var(--bg); color:var(--muted); }
+.table-wrap { overflow-x:auto; }
+.status-present { color:var(--green); font-weight:bold; }
+.status-absent { color:var(--red); font-weight:bold; }
+.alert {
+    padding:12px; border-radius:8px; margin:8px 0;
+    border-left:4px solid var(--orange); background:var(--bg);
+}
+.alert.critical { border-left-color:var(--red); }
+.alert button { float:right; padding:6px 9px; font-size:12px; }
+.notice {
+    padding:12px; background:#fff4d8; color:#754900;
+    border-radius:8px; font-size:13px; line-height:1.5;
+}
+body.dark .notice { background:#493719; color:#ffe0a0; }
+.login-screen {
+    min-height:100vh; display:flex; align-items:center;
+    justify-content:center; padding:20px;
+    background:linear-gradient(135deg,#102c55,#2878c7);
+}
+.login-card {
+    width:100%; max-width:430px; background:white;
+    color:#172033; padding:30px; border-radius:16px;
+    box-shadow:0 15px 45px #071b3860;
+}
+.login-card h1 { margin:0 0 7px; }
+.login-card input,.login-card select {
+    width:100%; margin:7px 0 13px; padding:12px;
+    border:1px solid #dce4ef; color:#172033; background:white;
+}
+.login-card button { width:100%; margin:8px 0; padding:12px; }
+.login-card .demo {
+    background:#eff6ff; padding:12px; border-radius:8px;
+    font-size:13px; line-height:1.8; margin-top:14px;
+}
+.login-error { color:#d63d4d; font-size:13px; min-height:18px; }
+.footer { text-align:center; color:var(--muted); padding:25px; font-size:13px; }
+@media(max-width:600px) {
+    .container { padding:12px; }
+    .section { padding:14px; }
+    header h1 { font-size:19px; }
+}
+@media print {
+    header,.no-print,button { display:none!important; }
+    body { background:white; color:black; }
+    .section,.stat-card { box-shadow:none; break-inside:avoid; }
+}
 </style>
 </head>
+
 <body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+    <div class="login-card">
+        <h1>🎓 TQM Attendance</h1>
+        <p style="color:#64748b;margin-top:5px;">Management System Login</p>
+
+        <form id="loginForm">
+            <label>Username</label>
+            <input id="loginUsername" type="text" placeholder="Enter username" required>
+
+            <label>Password</label>
+            <input id="loginPassword" type="password" placeholder="Enter password" required>
+
+            <label>Select Role</label>
+            <select id="loginRole">
+                <option value="admin">Admin</option>
+                <option value="faculty">Faculty</option>
+                <option value="viewer">Viewer</option>
+            </select>
+
+            <button type="submit">Login to Dashboard</button>
+            <p id="loginError" class="login-error"></p>
+        </form>
+
+        <div class="demo">
+            <strong>Demo Login Credentials</strong><br>
+            Admin: admin / admin123<br>
+            Faculty: faculty / faculty123<br>
+            Viewer: viewer / viewer123
+        </div>
+
+        <p style="font-size:11px;color:#64748b;line-height:1.5;margin-top:15px;">
+            Demo only: These credentials are visible in the website source.
+            This is not secure authentication and must not be used for
+            sensitive or real institutional data.
+        </p>
+    </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="mainApp" class="hidden">
+
 <header>
- <div>
-  <h1>Attendance Management System</h1>
-  <p>TQM Project | Harshit Joshi</p>
- </div>
- <div class="actions" style="margin:0">
-  <button class="light" onclick="toggleTheme()">Toggle Theme</button>
-  <button class="light" onclick="window.print()">Print Report</button>
- </div>
+    <div>
+        <h1>🎓 Attendance Management System</h1>
+        <p>TQM Project | Student Attendance Dashboard</p>
+    </div>
+    <div class="header-actions no-print">
+        <span id="welcomeText"></span>
+        <span id="roleBadge" class="role-badge"></span>
+        <button onclick="toggleTheme()">🌙 Theme</button>
+        <button onclick="logout()">Logout</button>
+    </div>
 </header>
 
 <main class="container">
- <div class="stats">
-  <div class="stat"><span>Total Students</span><strong id="totalCount">0</strong></div>
-  <div class="stat"><span>Present Today</span><strong id="presentCount">0</strong></div>
-  <div class="stat"><span>Absent Today</span><strong id="absentCount">0</strong></div>
-  <div class="stat"><span>Low Attendance</span><strong id="lowCount">0</strong></div>
-  <div class="stat"><span>Overall Attendance</span><strong id="overallRate">0%</strong></div>
-  <div class="stat"><span>Departments</span><strong id="departmentCount">0</strong></div>
-  <div class="stat"><span>Active Alerts</span><strong id="alertCount">0</strong></div>
- </div>
 
- <section class="section" id="alertsSection">
-  <div class="report-title">
-   <div>
-    <h2>Smart Notifications & Attendance Alerts</h2>
-    <p class="muted">Monitor students who need attendance improvement.</p>
-   </div>
-   <span class="pill low" id="alertBadge">0 Alerts</span>
-  </div>
-  <div class="filters">
-   <div class="field"><label>Alert Level</label>
-    <select id="alertLevelFilter" onchange="renderAlerts()">
-     <option value="">All Alerts</option><option value="critical">Critical: Below 60%</option><option value="warning">Warning: 60% to below 75%</option>
-    </select>
-   </div>
-   <div class="field"><label>Department</label>
-    <select id="alertDepartmentFilter" onchange="renderAlerts()"><option value="">All Departments</option></select>
-   </div>
-   <div class="field"><label>Semester</label>
-    <select id="alertSemesterFilter" onchange="renderAlerts()"><option value="">All Semesters</option>
-     <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
-    </select>
-   </div>
-  </div>
-  <div class="notice">
-   <strong>Alert Rules:</strong> Critical alert below 60% attendance. Warning alert from 60% to below 75%. Students with 75% or higher attendance are considered satisfactory.
-  </div>
-  <div class="actions no-print">
-   <button onclick="exportAlerts()">Download Alerts CSV</button>
-   <button class="light" onclick="renderAlerts()">Refresh Alerts</button>
-   <button class="secondary" onclick="clearDismissedAlerts()">Reset Dismissed Alerts</button>
-  </div>
-  <p class="alert-count" id="alertDescription"></p>
-  <div id="alertsList"></div>
- </section>
+    <div class="notice">
+        <strong>Demo authentication:</strong> Role-based controls are implemented
+        in the browser for project demonstration only. This is not server-side
+        security or real user authentication.
+    </div>
 
- <section class="section">
-  <h2>Bulk Attendance Management</h2>
-  <p class="muted">Select multiple students and mark their attendance together.</p>
-  <div class="filters">
-   <div class="field"><label>Department</label><select id="bulkDepartment" onchange="renderTable()"><option value="">All Departments</option></select></div>
-   <div class="field"><label>Semester</label><select id="bulkSemester" onchange="renderTable()"><option value="">All Semesters</option></select></div>
-   <div class="field"><label>Section</label><select id="bulkSection" onchange="renderTable()"><option value="">All Sections</option></select></div>
-   <div class="field"><label>Attendance Date</label><input type="date" id="attendanceDate" onchange="renderTable()"></div>
-  </div>
-  <div class="bulk-toolbar">
-   <strong id="selectedCount">0 students selected</strong>
-   <button class="light" onclick="selectVisible(true)">Select All Visible</button>
-   <button class="light" onclick="selectVisible(false)">Deselect All</button>
-   <button class="success" onclick="markBulk('present')">Mark Selected Present</button>
-   <button class="danger" onclick="markBulk('absent')">Mark Selected Absent</button>
-  </div>
-  <div class="notice">Apply filters first, then select visible students to mark their attendance together.</div>
-  <div class="table-wrap">
-   <table>
-    <thead><tr><th class="check-cell"><input type="checkbox" id="selectAllBox" onchange="selectVisible(this.checked)" aria-label="Select all visible"></th><th>Roll No.</th><th>Student Name</th><th>Department</th><th>Semester</th><th>Section</th><th>Attendance</th><th>Today's Status</th></tr></thead>
-    <tbody id="bulkTableBody"></tbody>
-   </table>
-  </div>
- </section>
+    <!-- DASHBOARD -->
+    <section class="cards">
+        <div class="stat-card"><h3>Total Students</h3><strong id="totalStudents">0</strong></div>
+        <div class="stat-card"><h3>Present Today</h3><strong id="presentToday">0</strong></div>
+        <div class="stat-card"><h3>Absent Today</h3><strong id="absentToday">0</strong></div>
+        <div class="stat-card"><h3>Low Attendance</h3><strong id="lowAttendance">0</strong></div>
+        <div class="stat-card"><h3>Overall Attendance</h3><strong id="overallAttendance">0%</strong></div>
+        <div class="stat-card"><h3>Departments</h3><strong id="departmentCount">0</strong></div>
+        <div class="stat-card"><h3>Active Alerts</h3><strong id="activeAlerts">0</strong></div>
+    </section>
 
- <section class="section">
-  <h2>Add New Student</h2>
-  <div class="form-grid">
-   <div class="field"><label>Roll Number</label><input id="newRoll" placeholder="e.g. 126"></div>
-   <div class="field"><label>Student Name</label><input id="newName" placeholder="Full name"></div>
-   <div class="field"><label>Department</label><select id="newDepartment"><option>Computer Science</option><option>AI & ML</option><option>Information Technology</option><option>Electronics & Communication</option><option>Mechanical</option></select></div>
-   <div class="field"><label>Semester</label><select id="newSemester"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
-   <div class="field"><label>Section</label><select id="newSection"><option>A</option><option>B</option><option>C</option></select></div>
-  </div>
-  <div class="actions"><button class="success" onclick="addStudent()">Add Student</button></div>
- </section>
+    <!-- ADD STUDENT -->
+    <section class="section" id="addStudentSection">
+        <h2>➕ Add New Student</h2>
+        <div class="toolbar">
+            <input id="newRoll" placeholder="Roll Number">
+            <input id="newName" placeholder="Student Name">
+            <select id="newDepartment">
+                <option value="AI/ML">AI/ML</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Civil">Civil</option>
+            </select>
+            <select id="newSemester">
+                <option value="1">Semester 1</option><option value="2">Semester 2</option>
+                <option value="3">Semester 3</option><option value="4">Semester 4</option>
+                <option value="5">Semester 5</option><option value="6">Semester 6</option>
+                <option value="7">Semester 7</option><option value="8">Semester 8</option>
+            </select>
+            <input id="newSection" placeholder="Section" value="A">
+            <button onclick="addStudent()">Add Student</button>
+        </div>
+    </section>
 
- <section class="section">
-  <h2>Attendance Records</h2>
-  <div class="filters">
-   <div class="field"><label>Search Student</label><input id="searchInput" placeholder="Search by name or roll number" oninput="renderTable()"></div>
-   <div class="field"><label>Department Filter</label><select id="departmentFilter" onchange="renderTable()"><option value="">All Departments</option></select></div>
-   <div class="field"><label>Semester Filter</label><select id="semesterFilter" onchange="renderTable()"><option value="">All Semesters</option></select></div>
-   <div class="field"><label>Section Filter</label><select id="sectionFilter" onchange="renderTable()"><option value="">All Sections</option></select></div>
-   <div class="field"><label>Sort By</label><select id="sortFilter" onchange="renderTable()"><option value="roll">Roll Number</option><option value="name">Name</option><option value="attendance">Attendance %</option></select></div>
-  </div>
-  <div class="actions">
-   <button class="light" onclick="clearFilters()">Clear Filters</button>
-   <button onclick="exportCSV()">Download CSV</button>
-   <button class="secondary" onclick="window.print()">Print / PDF</button>
-  </div>
-  <div class="table-wrap" style="margin-top:14px">
-   <table>
-    <thead><tr><th>Roll</th><th>Name</th><th>Department</th><th>Semester</th><th>Section</th><th>Attendance</th><th>Grade</th><th>Today's Status</th><th>Actions</th></tr></thead>
-    <tbody id="recordsBody"></tbody>
-   </table>
-  </div>
- </section>
+    <!-- BULK ATTENDANCE -->
+    <section class="section" id="attendanceSection">
+        <h2>📝 Bulk Attendance Management</h2>
+        <div class="toolbar">
+            <label>Attendance Date</label>
+            <input type="date" id="attendanceDate">
+            <select id="bulkDepartment" onchange="renderBulk()">
+                <option value="">All Departments</option>
+            </select>
+            <select id="bulkSemester" onchange="renderBulk()">
+                <option value="">All Semesters</option>
+                <option value="1">Semester 1</option><option value="2">Semester 2</option>
+                <option value="3">Semester 3</option><option value="4">Semester 4</option>
+                <option value="5">Semester 5</option><option value="6">Semester 6</option>
+                <option value="7">Semester 7</option><option value="8">Semester 8</option>
+            </select>
+            <select id="bulkSection" onchange="renderBulk()">
+                <option value="">All Sections</option>
+            </select>
+        </div>
+        <div class="toolbar">
+            <button onclick="selectVisible(true)">Select All Visible</button>
+            <button onclick="selectVisible(false)">Deselect All</button>
+            <button onclick="bulkMark('present')">Mark Selected Present</button>
+            <button onclick="bulkMark('absent')">Mark Selected Absent</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Select</th><th>Roll No.</th><th>Name</th><th>Department</th><th>Semester</th><th>Section</th></tr></thead>
+                <tbody id="bulkTable"></tbody>
+            </table>
+        </div>
+    </section>
 
- <section class="section" id="reportsSection">
-  <h2>Advanced Attendance Reports</h2>
-  <p class="muted">Generate detailed reports by date, month, student, department or semester.</p>
-  <div class="filters">
-   <div class="field"><label>Report Type</label><select id="reportType">
-    <option value="date">Date-wise Report</option><option value="monthly">Monthly Report</option><option value="student">Individual Student Report</option><option value="department">Department-wise Report</option><option value="semester">Semester-wise Report</option>
-   </select></div>
-   <div class="field"><label>Start Date</label><input type="date" id="reportFrom"></div>
-   <div class="field"><label>End Date</label><input type="date" id="reportTo"></div>
-   <div class="field"><label>Department</label><select id="reportDepartment"><option value="">All Departments</option></select></div>
-   <div class="field"><label>Semester</label><select id="reportSemester"><option value="">All Semesters</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
-   <div class="field"><label>Student</label><select id="reportStudent"><option value="">All Students</option></select></div>
-  </div>
-  <div class="actions no-print">
-   <button class="success" onclick="generateReport()">Generate Report</button>
-   <button onclick="exportReport()">Download Report CSV</button>
-   <button class="secondary" onclick="printReport()">Print Report</button>
-   <button class="light" onclick="resetReport()">Reset</button>
-  </div>
-  <div id="reportOutput"><div class="empty">Choose your report filters and click Generate Report.</div></div>
- </section>
+    <!-- STUDENT RECORDS -->
+    <section class="section" id="recordsSection">
+        <h2>📋 Student Attendance Records</h2>
+        <div class="toolbar">
+            <input id="searchInput" placeholder="Search by name or roll number" oninput="renderRecords()">
+            <select id="filterDepartment" onchange="renderRecords()"><option value="">All Departments</option></select>
+            <select id="filterSemester" onchange="renderRecords()">
+                <option value="">All Semesters</option>
+                <option value="1">Semester 1</option><option value="2">Semester 2</option>
+                <option value="3">Semester 3</option><option value="4">Semester 4</option>
+                <option value="5">Semester 5</option><option value="6">Semester 6</option>
+                <option value="7">Semester 7</option><option value="8">Semester 8</option>
+            </select>
+            <select id="filterSection" onchange="renderRecords()"><option value="">All Sections</option></select>
+            <select id="sortRecords" onchange="renderRecords()">
+                <option value="name">Sort by Name</option>
+                <option value="attendance">Sort by Attendance</option>
+                <option value="roll">Sort by Roll Number</option>
+            </select>
+        </div>
+        <div class="toolbar no-print">
+            <button onclick="downloadCSV()">Download Records CSV</button>
+            <button onclick="window.print()">Print / Save PDF</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th>Roll No.</th><th>Name</th><th>Department</th>
+                    <th>Semester</th><th>Section</th><th>Attendance</th>
+                    <th>Today's Status</th><th class="no-print">Action</th>
+                </tr></thead>
+                <tbody id="recordsTable"></tbody>
+            </table>
+        </div>
+    </section>
 
- <section class="section">
-  <h2>Project Objectives</h2>
-  <ul class="muted">
-   <li>Maintain organized student attendance records.</li>
-   <li>Manage departments, semesters and class sections.</li>
-   <li>Mark attendance individually or in bulk.</li>
-   <li>Generate date-wise, monthly and student-wise reports.</li>
-   <li>Compare department-wise and semester-wise attendance.</li>
-   <li>Notify administrators about low attendance students.</li>
-   <li>Export reports as CSV and print them as PDF.</li>
-   <li>Store project data locally in the browser using LocalStorage.</li>
-  </ul>
- </section>
+    <!-- ALERTS -->
+    <section class="section" id="alertsSection">
+        <h2>🔔 Smart Notifications & Low Attendance Alerts</h2>
+        <p class="muted small">Critical: below 60% | Warning: 60% to below 75%</p>
+        <div class="toolbar">
+            <select id="alertDepartment" onchange="renderAlerts()"><option value="">All Departments</option></select>
+            <select id="alertSemester" onchange="renderAlerts()">
+                <option value="">All Semesters</option>
+                <option value="1">Semester 1</option><option value="2">Semester 2</option>
+                <option value="3">Semester 3</option><option value="4">Semester 4</option>
+                <option value="5">Semester 5</option><option value="6">Semester 6</option>
+                <option value="7">Semester 7</option><option value="8">Semester 8</option>
+            </select>
+            <button onclick="downloadAlertsCSV()">Download Alerts CSV</button>
+            <button onclick="resetDismissedAlerts()">Reset Dismissed Alerts</button>
+        </div>
+        <div id="alertsList"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="section" id="reportsSection">
+        <h2>📊 Advanced Attendance Reports</h2>
+        <div class="toolbar">
+            <select id="reportType" onchange="renderReport()">
+                <option value="daily">Date-wise Report</option>
+                <option value="monthly">Monthly Report</option>
+                <option value="student">Individual Student Report</option>
+                <option value="department">Department-wise Report</option>
+                <option value="semester">Semester-wise Report</option>
+            </select>
+            <input type="date" id="reportDate" onchange="renderReport()">
+            <input type="month" id="reportMonth" onchange="renderReport()">
+            <input id="reportRoll" placeholder="Enter student roll number" oninput="renderReport()">
+            <button onclick="downloadReportCSV()">Export Report CSV</button>
+            <button onclick="window.print()">Print Report</button>
+        </div>
+        <div id="reportOutput"></div>
+    </section>
+
+    <!-- PROJECT INFORMATION -->
+    <section class="section">
+        <h2>🎯 Project Objectives</h2>
+        <ul>
+            <li>Maintain student attendance records digitally.</li>
+            <li>Reduce manual attendance tracking efforts.</li>
+            <li>Generate attendance reports and summaries.</li>
+            <li>Identify students with low attendance.</li>
+            <li>Provide role-based demonstration interfaces.</li>
+            <li>Support data export for further analysis.</li>
+        </ul>
+    </section>
+
 </main>
-<footer>TQM Attendance Management System | Academic Project</footer>
+
+<div class="footer">
+    TQM Attendance Management System | Academic Project
+    <br>Designed for student attendance monitoring and reporting.
+</div>
+</div>
 
 <script>
-const STORAGE_KEY="tqmStudentRecords";
-const HISTORY_KEY="tqmAttendanceHistory";
-const OLD_KEY="tqmAttendanceData";
-const THEME_KEY="tqmTheme";
-const DISMISSED_KEY="tqmDismissedAlerts";
-const departments=["Computer Science","AI & ML","Information Technology","Electronics & Communication","Mechanical"];
-let students=[];
-let selectedRolls=new Set();
-let currentReportRows=[];
-let currentReportHeaders=[];
+const STORAGE_STUDENTS = "tqmStudentRecords";
+const STORAGE_HISTORY = "tqmAttendanceHistory";
+const STORAGE_LEGACY = "tqmAttendanceData";
+const STORAGE_THEME = "tqmTheme";
+const STORAGE_DISMISSED = "tqmDismissedAlerts";
 
-function today(){return document.getElementById("attendanceDate").value||new Date().toISOString().slice(0,10)}
-function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-function saveStudents(){localStorage.setItem(STORAGE_KEY,JSON.stringify(students));localStorage.setItem(OLD_KEY,JSON.stringify(students))}
-function historyData(){return readJSON(HISTORY_KEY,{})}
-function saveHistory(data){localStorage.setItem(HISTORY_KEY,JSON.stringify(data))}
-function normalizeStudent(s,i){return {...s,roll:String(s.roll??101+i),name:s.name??"Student "+(i+1),attendance:Number(s.attendance??0),department:s.department||"Computer Science",semester:Number(s.semester||1),section:s.section||"A",status:s.status||"present"}}
-function loadStudents(){
- let saved=readJSON(STORAGE_KEY,null);
- if(!Array.isArray(saved))saved=readJSON(OLD_KEY,null);
- if(Array.isArray(saved))students=saved.map(normalizeStudent);
- else{
-  const names=["Aarav Sharma","Harshit Joshi","Riya Verma","Aditya Singh","Ananya Gupta","Rahul Kumar","Priya Mehta","Karan Patel","Sneha Das","Vikram Rao","Ishita Jain","Arjun Malhotra","Neha Kapoor","Rohan Das","Simran Kaur","Kabir Shah","Meera Nair","Dev Mishra","Aisha Khan","Yash Thakur","Tanya Roy","Manav Sethi","Pooja Yadav","Aman Gill","Diya Bose"];
-  const percentages=[92,85,78,68,95,88,73,91,82,76,89,67,94,80,72,86,97,75,84,90,69,93,81,77,87];
-  students=names.map((name,i)=>normalizeStudent({roll:101+i,name,attendance:percentages[i],department:departments[i%departments.length],semester:i%8+1,section:["A","B","C"][i%3]},i));
- }
- students=students.map(normalizeStudent);saveStudents();
-}
-function attendanceFor(date,roll){return historyData()[date]?.[roll]||null}
-function setAttendance(date,roll,status){
- const data=historyData();if(!data[date])data[date]={};data[date][roll]=status;saveHistory(data);
-}
-function calculateGrade(n){return n>=90?"A":n>=80?"B":n>=75?"C":"D"}
-function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let students = [];
+let history = {};
+let currentUser = null;
+let lastReportRows = [];
 
-function updateFilters(){
- const pairs=[
-  ["bulkDepartment",departments],["departmentFilter",departments],["reportDepartment",departments],["alertDepartmentFilter",departments],
-  ["bulkSemester",[1,2,3,4,5,6,7,8]],["semesterFilter",[1,2,3,4,5,6,7,8]]
- ];
- pairs.forEach(([id,values])=>{
-  const el=document.getElementById(id),old=el.value,first=el.options[0].outerHTML;
-  el.innerHTML=first+values.map(v=>`<option value="${v}">${v}</option>`).join("");
-  el.value=old;
- });
- const select=document.getElementById("reportStudent"),old=select.value;
- select.innerHTML='<option value="">All Students</option>'+students.map(s=>`<option value="${escapeHTML(s.roll)}">${escapeHTML(s.roll+" - "+s.name)}</option>`).join("");
- select.value=old;
+const demoUsers = {
+    admin: { username:"admin", password:"admin123", role:"Admin" },
+    faculty: { username:"faculty", password:"faculty123", role:"Faculty" },
+    viewer: { username:"viewer", password:"viewer123", role:"Viewer" }
+};
+
+function today() {
+    return new Date().toISOString().slice(0,10);
+}
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[c]);
+}
+function canEdit() {
+    return currentUser && ["admin","faculty"].includes(currentUser.role);
+}
+function isAdmin() {
+    return currentUser && currentUser.role === "admin";
+}
+function requireEdit() {
+    if (!canEdit()) {
+        alert("Viewer role has read-only access.");
+        return false;
+    }
+    return true;
+}
+function loadData() {
+    try {
+        const savedStudents = localStorage.getItem(STORAGE_STUDENTS);
+        students = savedStudents ? JSON.parse(savedStudents) : null;
+        if (!Array.isArray(students)) students = null;
+    } catch(e) { students = null; }
+
+    try {
+        history = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "{}") || {};
+    } catch(e) { history = {}; }
+
+    if (!students) {
+        let legacy = [];
+        try {
+            legacy = JSON.parse(localStorage.getItem(STORAGE_LEGACY) || "[]");
+            if (!Array.isArray(legacy)) legacy = [];
+        } catch(e) { legacy = []; }
+
+        students = legacy.length ? legacy : [
+            {roll:"101",name:"Aarav Sharma",attendance:88,department:"AI/ML",semester:"5",section:"A"},
+            {roll:"102",name:"Priya Verma",attendance:92,department:"Computer Science",semester:"5",section:"A"},
+            {roll:"103",name:"Rahul Singh",attendance:57,department:"AI/ML",semester:"5",section:"B"},
+            {roll:"104",name:"Ananya Gupta",attendance:72,department:"Information Technology",semester:"3",section:"A"},
+            {roll:"105",name:"Karan Joshi",attendance:45,department:"Electronics",semester:"3",section:"B"}
+        ];
+        saveStudents();
+    }
+
+    students = students.map(s => ({
+        roll:String(s.roll ?? ""),
+        name:String(s.name ?? ""),
+        attendance:Number(s.attendance ?? 0),
+        department:s.department || "AI/ML",
+        semester:String(s.semester || "1"),
+        section:String(s.section || "A"),
+        status:s.status || "present"
+    }));
+
+    if (!history || typeof history !== "object" || Array.isArray(history)) history = {};
+    saveStudents();
+    saveHistory();
+}
+function saveStudents() {
+    localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students));
+}
+function saveHistory() {
+    localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history));
+}
+function saveAll() {
+    saveStudents();
+    saveHistory();
+}
+function getAttendance(student) {
+    const dates = Object.keys(history);
+    let present = 0, total = 0;
+
+    dates.forEach(date => {
+        const status = history[date] && history[date][student.roll];
+        if (status === "present" || status === "absent") {
+            total++;
+            if (status === "present") present++;
+        }
+    });
+
+    return total ? Math.round((present / total) * 100) : Number(student.attendance || 0);
+}
+function statusForDate(roll, date) {
+    return history[date] && history[date][roll] ? history[date][roll] : "not marked";
+}
+function setStatus(roll, status, date) {
+    if (!requireEdit()) return;
+    if (!history[date]) history[date] = {};
+    history[date][roll] = status;
+
+    const student = students.find(s => s.roll === roll);
+    if (student) student.status = status;
+    saveAll();
+    refreshAll();
+}
+function login(event) {
+    event.preventDefault();
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const role = document.getElementById("loginRole").value;
+    const account = demoUsers[role];
+
+    if (!account || username !== account.username || password !== account.password) {
+        document.getElementById("loginError").textContent = "Invalid username, password or selected role.";
+        return;
+    }
+
+    currentUser = { username, role, display:account.role };
+    sessionStorage.setItem("tqmDemoSession", JSON.stringify(currentUser));
+    showApp();
+}
+function showApp() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    document.getElementById("welcomeText").textContent = "Welcome, " + currentUser.display;
+    document.getElementById("roleBadge").textContent = currentUser.display + " Role";
+
+    document.getElementById("addStudentSection").classList.toggle("hidden", !isAdmin());
+    document.getElementById("attendanceSection").classList.toggle("hidden", !canEdit());
+
+    document.querySelectorAll(".no-print").forEach(el => el.classList.remove("hidden"));
+
+    const date = today();
+    document.getElementById("attendanceDate").value = date;
+    document.getElementById("reportDate").value = date;
+    document.getElementById("reportMonth").value = date.slice(0,7);
+
+    applyTheme();
+    refreshAll();
+}
+function logout() {
+    sessionStorage.removeItem("tqmDemoSession");
+    currentUser = null;
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+    document.getElementById("loginForm").reset();
+    document.getElementById("loginError").textContent = "";
+}
+function addStudent() {
+    if (!isAdmin()) { alert("Only Admin can add students."); return; }
+
+    const roll = document.getElementById("newRoll").value.trim();
+    const name = document.getElementById("newName").value.trim();
+    const department = document.getElementById("newDepartment").value;
+    const semester = document.getElementById("newSemester").value;
+    const section = document.getElementById("newSection").value.trim() || "A";
+
+    if (!roll || !name) { alert("Please enter roll number and student name."); return; }
+    if (students.some(s => s.roll.toLowerCase() === roll.toLowerCase())) {
+        alert("This roll number already exists.");
+        return;
+    }
+
+    students.push({roll,name,department,semester,section,attendance:0,status:"not marked"});
+    saveStudents();
+    document.getElementById("newRoll").value = "";
+    document.getElementById("newName").value = "";
+    document.getElementById("newSection").value = "A";
+    refreshAll();
+}
+function deleteStudent(roll) {
+    if (!isAdmin()) { alert("Only Admin can delete students."); return; }
+    if (!confirm("Delete student " + roll + " and their attendance records?")) return;
+
+    students = students.filter(s => s.roll !== roll);
+    Object.keys(history).forEach(date => {
+        if (history[date]) delete history[date][roll];
+    });
+    saveAll();
+    refreshAll();
+}
+function getFilteredStudents(prefix) {
+    const department = document.getElementById(prefix + "Department")?.value || "";
+    const semester = document.getElementById(prefix + "Semester")?.value || "";
+    const section = document.getElementById(prefix + "Section")?.value || "";
+
+    return students.filter(s =>
+        (!department || s.department === department) &&
+        (!semester || s.semester === semester) &&
+        (!section || s.section === section)
+    );
+}
+function renderBulk() {
+    const date = document.getElementById("attendanceDate").value || today();
+    const list = getFilteredStudents("bulk");
+    document.getElementById("bulkTable").innerHTML = list.map(s => `
+        <tr>
+            <td><input type="checkbox" class="bulk-check" value="${escapeHTML(s.roll)}"></td>
+            <td>${escapeHTML(s.roll)}</td>
+            <td>${escapeHTML(s.name)}</td>
+            <td>${escapeHTML(s.department)}</td>
+            <td>${escapeHTML(s.semester)}</td>
+            <td>${escapeHTML(s.section)}</td>
+        </tr>
+    `).join("");
+}
+function selectVisible(value) {
+    if (!requireEdit()) return;
+    document.querySelectorAll(".bulk-check").forEach(c => c.checked = value);
+}
+function bulkMark(status) {
+    if (!requireEdit()) return;
+    const selected = [...document.querySelectorAll(".bulk-check:checked")].map(c => c.value);
+    if (!selected.length) { alert("Please select at least one student."); return; }
+
+    const date = document.getElementById("attendanceDate").value || today();
+    if (!history[date]) history[date] = {};
+    selected.forEach(roll => history[date][roll] = status);
+    saveHistory();
+    refreshAll();
+    alert(selected.length + " student(s) marked " + status + ".");
+}
+function renderRecords() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const department = document.getElementById("filterDepartment").value;
+    const semester = document.getElementById("filterSemester").value;
+    const section = document.getElementById("filterSection").value;
+    const sort = document.getElementById("sortRecords").value;
+
+    let list = students.filter(s =>
+        (s.name.toLowerCase().includes(search) || s.roll.toLowerCase().includes(search)) &&
+        (!department || s.department === department) &&
+        (!semester || s.semester === semester) &&
+        (!section || s.section === section)
+    );
+
+    list.sort((a,b) => {
+        if (sort === "attendance") return getAttendance(b) - getAttendance(a);
+        if (sort === "roll") return a.roll.localeCompare(b.roll,undefined,{numeric:true});
+        return a.name.localeCompare(b.name);
+    });
+
+    const date = document.getElementById("attendanceDate").value || today();
+    document.getElementById("recordsTable").innerHTML = list.map(s => {
+        const percentage = getAttendance(s);
+        const status = statusForDate(s.roll,date);
+        return `<tr>
+            <td>${escapeHTML(s.roll)}</td>
+            <td>${escapeHTML(s.name)}</td>
+            <td>${escapeHTML(s.department)}</td>
+            <td>${escapeHTML(s.semester)}</td>
+            <td>${escapeHTML(s.section)}</td>
+            <td>${percentage}%</td>
+            <td>
+                ${canEdit() ? `<select onchange="setStatus('${escapeHTML(s.roll)}',this.value,'${date}')">
+                    <option value="not marked" ${status==="not marked"?"selected":""}>Not marked</option>
+                    <option value="present" ${status==="present"?"selected":""}>Present</option>
+                    <option value="absent" ${status==="absent"?"selected":""}>Absent</option>
+                </select>` : `<span class="${status==="present"?"status-present":status==="absent"?"status-absent":""}">${escapeHTML(status)}</span>`}
+            </td>
+            <td class="no-print">${isAdmin()?`<button onclick="deleteStudent('${escapeHTML(s.roll)}')">Delete</button>`:"Read only"}</td>
+        </tr>`;
+    }).join("");
+}
+function updateDashboard() {
+    const date = document.getElementById("attendanceDate").value || today();
+    let present = 0, absent = 0, totalPresent = 0, totalMarked = 0;
+
+    students.forEach(s => {
+        const status = statusForDate(s.roll,date);
+        if (status === "present") present++;
+        if (status === "absent") absent++;
+    });
+
+    students.forEach(s => {
+        const pct = getAttendance(s);
+        if (pct < 75) totalPresent++;
+    });
+
+    Object.keys(history).forEach(d => {
+        Object.values(history[d] || {}).forEach(status => {
+            if (status === "present" || status === "absent") {
+                totalMarked++;
+                if (status === "present") totalPresent += 0;
+            }
+        });
+    });
+
+    const overall = students.length
+        ? Math.round(students.reduce((sum,s)=>sum+getAttendance(s),0)/students.length)
+        : 0;
+
+    document.getElementById("totalStudents").textContent = students.length;
+    document.getElementById("presentToday").textContent = present;
+    document.getElementById("absentToday").textContent = absent;
+    document.getElementById("lowAttendance").textContent = students.filter(s=>getAttendance(s)<75).length;
+    document.getElementById("overallAttendance").textContent = overall + "%";
+    document.getElementById("departmentCount").textContent = new Set(students.map(s=>s.department)).size;
+}
+function getDismissed() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_DISMISSED) || "[]"); }
+    catch(e) { return []; }
+}
+function renderAlerts() {
+    const department = document.getElementById("alertDepartment").value;
+    const semester = document.getElementById("alertSemester").value;
+    const dismissed = getDismissed();
+
+    const alerts = students.filter(s => getAttendance(s) < 75 &&
+        (!department || s.department === department) &&
+        (!semester || s.semester === semester) &&
+        !dismissed.includes(s.roll)
+    );
+
+    document.getElementById("activeAlerts").textContent = students.filter(s=>getAttendance(s)<75 && !dismissed.includes(s.roll)).length;
+
+    document.getElementById("alertsList").innerHTML = alerts.length ? alerts.map(s => {
+        const pct = getAttendance(s);
+        const critical = pct < 60;
+        return `<div class="alert ${critical?"critical":""}">
+            <button onclick="dismissAlert('${escapeHTML(s.roll)}')">Dismiss</button>
+            <strong>${critical?"🚨 Critical Alert":"⚠️ Attendance Warning"}</strong><br>
+            ${escapeHTML(s.name)} (${escapeHTML(s.roll)}) —
+            ${pct}% attendance<br>
+            <span class="small muted">${escapeHTML(s.department)} | Semester ${escapeHTML(s.semester)} | Section ${escapeHTML(s.section)}</span>
+        </div>`;
+    }).join("") : "<p class='muted'>No active low-attendance alerts. Great work!</p>";
+}
+function dismissAlert(roll) {
+    if (!isAdmin()) { alert("Only Admin can dismiss alerts."); return; }
+    const dismissed = getDismissed();
+    if (!dismissed.includes(roll)) dismissed.push(roll);
+    localStorage.setItem(STORAGE_DISMISSED,JSON.stringify(dismissed));
+    renderAlerts();
+}
+function resetDismissedAlerts() {
+    if (!isAdmin()) { alert("Only Admin can reset alerts."); return; }
+    localStorage.removeItem(STORAGE_DISMISSED);
+    renderAlerts();
+}
+function downloadCSVRows(filename, rows) {
+    if (!rows.length) { alert("No data available to export."); return; }
+    const csv = rows.map(row => row.map(value =>
+        '"' + String(value ?? "").replace(/"/g,'""') + '"'
+    ).join(",")).join("\n");
+    const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+}
+function downloadCSV() {
+    const rows = [["Roll Number","Name","Department","Semester","Section","Attendance"]];
+    students.forEach(s=>rows.push([s.roll,s.name,s.department,s.semester,s.section,getAttendance(s)+"%"]));
+    downloadCSVRows("attendance-records.csv",rows);
+}
+function downloadAlertsCSV() {
+    const rows = [["Roll Number","Name","Department","Semester","Attendance","Alert"]];
+    students.filter(s=>getAttendance(s)<75).forEach(s=>{
+        rows.push([s.roll,s.name,s.department,s.semester,getAttendance(s)+"%",getAttendance(s)<60?"Critical":"Warning"]);
+    });
+    downloadCSVRows("low-attendance-alerts.csv",rows);
+}
+function renderReport() {
+    const type = document.getElementById("reportType").value;
+    const date = document.getElementById("reportDate").value || today();
+    const month = document.getElementById("reportMonth").value || date.slice(0,7);
+    const roll = document.getElementById("reportRoll").value.trim().toLowerCase();
+
+    let rows = [];
+    let heading = "";
+
+    if (type === "daily") {
+        heading = "Date-wise Attendance: " + date;
+        rows = students.map(s=>[s.roll,s.name,s.department,s.semester,statusForDate(s.roll,date)]);
+    } else if (type === "monthly") {
+        heading = "Monthly Attendance: " + month;
+        rows = students.map(s=>{
+            let p=0,a=0;
+            Object.keys(history).filter(d=>d.startsWith(month)).forEach(d=>{
+                const st=history[d]?.[s.roll];
+                if(st==="present")p++;
+                if(st==="absent")a++;
+            });
+            const total=p+a;
+            return [s.roll,s.name,s.department,s.semester,p,a,total?Math.round(p/total*100)+"%":"No records"];
+        });
+    } else if (type === "student") {
+        heading = "Individual Student Report";
+        rows = students.filter(s=>!roll || s.roll.toLowerCase().includes(roll) || s.name.toLowerCase().includes(roll))
+            .map(s=>[s.roll,s.name,s.department,s.semester,getAttendance(s)+"%"]);
+    } else if (type === "department") {
+        heading = "Department-wise Summary";
+        const departments = [...new Set(students.map(s=>s.department))];
+        rows = departments.map(d=>{
+            const group=students.filter(s=>s.department===d);
+            const avg=group.length?Math.round(group.reduce((sum,s)=>sum+getAttendance(s),0)/group.length):0;
+            return [d,group.length,avg+"%"];
+        });
+    } else {
+        heading = "Semester-wise Summary";
+        const semesters = [...new Set(students.map(s=>s.semester))].sort();
+        rows = semesters.map(sem=>{
+            const group=students.filter(s=>s.semester===sem);
+            const avg=group.length?Math.round(group.reduce((sum,s)=>sum+getAttendance(s),0)/group.length):0;
+            return ["Semester "+sem,group.length,avg+"%"];
+        });
+    }
+
+    lastReportRows = [reportHeaders(type),...rows];
+    const headers = lastReportRows[0];
+
+    document.getElementById("reportOutput").innerHTML = `
+        <h3>${escapeHTML(heading)}</h3>
+        <div class="table-wrap"><table>
+            <thead><tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join("")}</tr></thead>
+            <tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${escapeHTML(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table></div>
+        <p class="small muted">Report contains ${rows.length} record(s).</p>
+    `;
+}
+function reportHeaders(type) {
+    if(type==="daily") return ["Roll","Name","Department","Semester","Status"];
+    if(type==="monthly") return ["Roll","Name","Department","Semester","Present","Absent","Attendance"];
+    if(type==="student") return ["Roll","Name","Department","Semester","Attendance"];
+    if(type==="department") return ["Department","Students","Average Attendance"];
+    return ["Semester","Students","Average Attendance"];
+}
+function downloadReportCSV() {
+    downloadCSVRows("attendance-report.csv",lastReportRows);
+}
+function populateFilters() {
+    const departments = [...new Set(students.map(s=>s.department))].sort();
+    const sections = [...new Set(students.map(s=>s.section))].sort();
+
+    ["bulkDepartment","filterDepartment","alertDepartment"].forEach(id=>{
+        const el=document.getElementById(id);
+        const old=el.value;
+        el.innerHTML='<option value="">All Departments</option>' +
+            departments.map(d=>`<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join("");
+        el.value=departments.includes(old)?old:"";
+    });
+
+    ["bulkSection","filterSection"].forEach(id=>{
+        const el=document.getElementById(id);
+        const old=el.value;
+        el.innerHTML='<option value="">All Sections</option>' +
+            sections.map(s=>`<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+        el.value=sections.includes(old)?old:"";
+    });
+}
+function refreshAll() {
+    populateFilters();
+    renderBulk();
+    renderRecords();
+    updateDashboard();
+    renderAlerts();
+    renderReport();
+}
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+    localStorage.setItem(STORAGE_THEME,document.body.classList.contains("dark")?"dark":"light");
+}
+function applyTheme() {
+    document.body.classList.toggle("dark",localStorage.getItem(STORAGE_THEME)==="dark");
 }
 
-function filteredStudents(){
- const q=document.getElementById("searchInput").value.toLowerCase();
- const dep=document.getElementById("departmentFilter").value;
- const sem=document.getElementById("semesterFilter").value;
- const sec=document.getElementById("sectionFilter").value;
- const bdep=document.getElementById("bulkDepartment").value;
- const bsem=document.getElementById("bulkSemester").value;
- const bsec=document.getElementById("bulkSection").value;
- let list=students.filter(s=>(!q||s.name.toLowerCase().includes(q)||s.roll.toLowerCase().includes(q))&&(!dep||s.department===dep)&&(!sem||String(s.semester)===sem)&&(!sec||s.section===sec)&&(!bdep||s.department===bdep)&&(!bsem||String(s.semester)===bsem)&&(!bsec||s.section===bsec));
- const sort=document.getElementById("sortFilter").value;
- list.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):sort==="attendance"?b.attendance-a.attendance:Number(a.roll)-Number(b.roll));
- return list;
-}
-function renderTable(){
- const list=filteredStudents(),date=today();
- document.getElementById("bulkTableBody").innerHTML=list.map(s=>`<tr>
- <td class="check-cell"><input type="checkbox" ${selectedRolls.has(s.roll)?"checked":""} onchange="toggleSelection('${escapeHTML(s.roll)}',this.checked)" aria-label="Select ${escapeHTML(s.name)}"></td>
- <td>${escapeHTML(s.roll)}</td><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.department)}</td><td>${s.semester}</td><td>${escapeHTML(s.section)}</td>
- <td>${s.attendance}% <div class="progress"><div style="width:${Math.min(100,Math.max(0,s.attendance))}%"></div></div></td>
- <td><span class="pill ${attendanceFor(date,s.roll)==="absent"?"absent":""}">${attendanceFor(date,s.roll)||"Not marked"}</span></td></tr>`).join("");
- document.getElementById("recordsBody").innerHTML=list.map(s=>`<tr>
- <td>${escapeHTML(s.roll)}</td><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.department)}</td><td>${s.semester}</td><td>${escapeHTML(s.section)}</td>
- <td>${s.attendance}% <div class="progress"><div style="width:${Math.min(100,Math.max(0,s.attendance))}%"></div></div></td>
- <td>${calculateGrade(s.attendance)}</td>
- <td><select onchange="markOne('${escapeHTML(s.roll)}',this.value)" aria-label="Attendance for ${escapeHTML(s.name)}"><option value="">Choose</option><option value="present" ${attendanceFor(date,s.roll)==="present"?"selected":""}>Present</option><option value="absent" ${attendanceFor(date,s.roll)==="absent"?"selected":""}>Absent</option></select></td>
- <td><button class="danger" onclick="deleteStudent('${escapeHTML(s.roll)}')">Delete</button></td></tr>`).join("");
- document.getElementById("selectedCount").textContent=selectedRolls.size+" students selected";
- document.getElementById("selectAllBox").checked=list.length>0&&list.every(s=>selectedRolls.has(s.roll));
- updateDashboard();
-}
-function toggleSelection(roll,checked){if(checked)selectedRolls.add(roll);else selectedRolls.delete(roll);renderTable()}
-function selectVisible(checked){filteredStudents().forEach(s=>checked?selectedRolls.add(s.roll):selectedRolls.delete(s.roll));renderTable()}
-function markBulk(status){
- if(!selectedRolls.size){alert("Please select at least one student.");return}
- const date=today(),rolls=[...selectedRolls];
- rolls.forEach(roll=>setAttendance(date,roll,status));
- selectedRolls.clear();renderTable();alert(rolls.length+" students marked "+status+" for "+date+".");
-}
-function markOne(roll,status){if(!status)return;setAttendance(today(),roll,status);renderTable()}
-function updateDashboard(){
- const date=today(),present=students.filter(s=>attendanceFor(date,s.roll)==="present").length,absent=students.filter(s=>attendanceFor(date,s.roll)==="absent").length;
- const avg=students.length?students.reduce((sum,s)=>sum+s.attendance,0)/students.length:0;
- document.getElementById("totalCount").textContent=students.length;
- document.getElementById("presentCount").textContent=present;
- document.getElementById("absentCount").textContent=absent;
- document.getElementById("lowCount").textContent=students.filter(s=>s.attendance<75).length;
- document.getElementById("overallRate").textContent=avg.toFixed(1)+"%";
- document.getElementById("departmentCount").textContent=new Set(students.map(s=>s.department)).size;
- renderAlerts();
-}
-function addStudent(){
- const roll=document.getElementById("newRoll").value.trim(),name=document.getElementById("newName").value.trim();
- if(!roll||!name){alert("Please enter roll number and student name.");return}
- if(students.some(s=>s.roll===roll)){alert("This roll number already exists.");return}
- students.push({roll,name,attendance:0,department:document.getElementById("newDepartment").value,semester:Number(document.getElementById("newSemester").value),section:document.getElementById("newSection").value,status:"present"});
- saveStudents();document.getElementById("newRoll").value="";document.getElementById("newName").value="";
- updateFilters();renderTable();
-}
-function deleteStudent(roll){
- if(!confirm("Delete this student record?"))return;
- students=students.filter(s=>s.roll!==roll);selectedRolls.delete(roll);saveStudents();updateFilters();renderTable();
-}
-function clearFilters(){
- ["searchInput","departmentFilter","semesterFilter","sectionFilter","bulkDepartment","bulkSemester","bulkSection"].forEach(id=>document.getElementById(id).value="");
- renderTable();
-}
-function downloadCSV(rows,filename){
- const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
- const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
-}
-function exportCSV(){
- const rows=[["Roll Number","Name","Department","Semester","Section","Attendance %","Grade","Today's Status"]];
- filteredStudents().forEach(s=>rows.push([s.roll,s.name,s.department,s.semester,s.section,s.attendance,calculateGrade(s.attendance),attendanceFor(today(),s.roll)||"Not marked"]));
- downloadCSV(rows,"TQM_Attendance_Report.csv");
-}
-function toggleTheme(){document.body.classList.toggle("dark");localStorage.setItem(THEME_KEY,document.body.classList.contains("dark")?"dark":"light")}
+document.getElementById("loginForm").addEventListener("submit",login);
+document.getElementById("attendanceDate").addEventListener("change",()=>{
+    renderBulk(); renderRecords(); updateDashboard();
+});
+document.getElementById("reportDate").addEventListener("change",renderReport);
+document.getElementById("reportMonth").addEventListener("change",renderReport);
 
-/* SMART ALERT SYSTEM */
-function getDismissedAlerts(){return readJSON(DISMISSED_KEY,[])}
-function saveDismissedAlerts(list){localStorage.setItem(DISMISSED_KEY,JSON.stringify(list))}
-function alertLevel(student){
- if(student.attendance<60)return "critical";
- if(student.attendance<75)return "warning";
- return "";
-}
-function getActiveAlerts(){
- const dismissed=getDismissedAlerts();
- return students.filter(s=>alertLevel(s)&&!dismissed.includes(s.roll));
-}
-function renderAlerts(){
- const level=document.getElementById("alertLevelFilter").value;
- const dep=document.getElementById("alertDepartmentFilter").value;
- const sem=document.getElementById("alertSemesterFilter").value;
- const all=getActiveAlerts();
- const list=all.filter(s=>(!level||alertLevel(s)===level)&&(!dep||s.department===dep)&&(!sem||String(s.semester)===sem));
- const critical=all.filter(s=>alertLevel(s)==="critical").length;
- const warning=all.filter(s=>alertLevel(s)==="warning").length;
- document.getElementById("alertCount").textContent=all.length;
- document.getElementById("alertBadge").textContent=all.length+" Active Alerts";
- document.getElementById("alertDescription").textContent=critical+" critical alerts and "+warning+" warning alerts. "+(all.length-list.length)+" alerts hidden by filters.";
- const container=document.getElementById("alertsList");
- if(!list.length){container.innerHTML='<div class="empty">No active alerts for the selected filters. Great work!</div>';return}
- container.innerHTML=list.sort((a,b)=>a.attendance-b.attendance).map(s=>{
-  const critical=alertLevel(s)==="critical";
-  return `<div class="alert-card ${critical?"critical":""}">
-   <div><strong>${critical?"CRITICAL ATTENDANCE ALERT":"LOW ATTENDANCE WARNING"}</strong>
-   <div>${escapeHTML(s.name)} | Roll: ${escapeHTML(s.roll)}</div>
-   <small>${escapeHTML(s.department)} · Semester ${s.semester} · Section ${escapeHTML(s.section)}</small>
-   <div style="margin-top:7px"><span class="pill ${critical?"absent":"low"}">${s.attendance}% attendance</span></div></div>
-   <button class="light no-print" onclick="dismissAlert('${escapeHTML(s.roll)}')">Dismiss</button>
-  </div>`;
- }).join("");
-}
-function dismissAlert(roll){
- const dismissed=getDismissedAlerts();
- if(!dismissed.includes(roll))dismissed.push(roll);
- saveDismissedAlerts(dismissed);renderAlerts();
-}
-function clearDismissedAlerts(){
- if(!confirm("Restore all previously dismissed attendance alerts?"))return;
- saveDismissedAlerts([]);renderAlerts();
-}
-function exportAlerts(){
- const list=students.filter(s=>alertLevel(s));
- if(!list.length){alert("No low attendance alerts to export.");return}
- const rows=[["Roll Number","Student Name","Department","Semester","Section","Attendance %","Alert Level"]];
- list.sort((a,b)=>a.attendance-b.attendance).forEach(s=>rows.push([s.roll,s.name,s.department,s.semester,s.section,s.attendance,alertLevel(s)==="critical"?"Critical":"Warning"]));
- downloadCSV(rows,"TQM_Attendance_Alerts.csv");
-}
+loadData();
 
-/* ADVANCED REPORT GENERATOR */
-function getDateRange(){
- const from=document.getElementById("reportFrom").value,to=document.getElementById("reportTo").value;
- if(from&&to&&from>to){alert("Start date cannot be later than end date.");return null}
- return {from,to};
+try {
+    const savedSession = JSON.parse(sessionStorage.getItem("tqmDemoSession") || "null");
+    if(savedSession && demoUsers[savedSession.role] &&
+       savedSession.username===demoUsers[savedSession.role].username) {
+        currentUser=savedSession;
+        showApp();
+    }
+} catch(e) {
+    sessionStorage.removeItem("tqmDemoSession");
 }
-function reportStudents(){
- const dep=document.getElementById("reportDepartment").value,sem=document.getElementById("reportSemester").value,roll=document.getElementById("reportStudent").value;
- return students.filter(s=>(!dep||s.department===dep)&&(!sem||String(s.semester)===sem)&&(!roll||s.roll===roll));
-}
-function datesBetween(from,to){return Object.keys(historyData()).sort().filter(d=>(!from||d>=from)&&(!to||d<=to))}
-function attendanceTotals(dateList,studentList){
- let present=0,absent=0;const history=historyData();
- dateList.forEach(date=>studentList.forEach(s=>{const st=history[date]?.[s.roll];if(st==="present")present++;if(st==="absent")absent++}));
- const marked=present+absent;return {present,absent,marked,rate:marked?present/marked*100:0};
-}
-function reportSummaryHTML(t,studentCount,dateCount){
- return `<div class="report-summary"><div class="report-box"><span>Students Included</span><strong>${studentCount}</strong></div><div class="report-box"><span>Dates Recorded</span><strong>${dateCount}</strong></div><div class="report-box"><span>Present Records</span><strong>${t.present}</strong></div><div class="report-box"><span>Absent Records</span><strong>${t.absent}</strong></div><div class="report-box"><span>Attendance Rate</span><strong>${t.rate.toFixed(1)}%</strong></div></div>`;
-}
-function renderReportTable(headers,rows){
- if(!rows.length)return '<div class="empty">No attendance records found for the selected filters and date range.</div>';
- return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${escapeHTML(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-}
-function generateReport(){
- const range=getDateRange();if(!range)return;
- const type=document.getElementById("reportType").value,group=reportStudents(),dates=datesBetween(range.from,range.to),totals=attendanceTotals(dates,group);
- let headers=[],rows=[],title="";
- if(type==="date"){
-  title="Date-wise Attendance Report";headers=["Date","Roll Number","Student Name","Department","Semester","Section","Status"];
-  dates.forEach(date=>group.forEach(s=>{const st=historyData()[date]?.[s.roll];if(st)rows.push([date,s.roll,s.name,s.department,s.semester,s.section,st.toUpperCase()])}));
- }else if(type==="monthly"){
-  title="Monthly Attendance Report";headers=["Month","Present Records","Absent Records","Total Records","Attendance %"];
-  const months={};
-  dates.forEach(date=>{const month=date.slice(0,7);if(!months[month])months[month]={present:0,absent:0};group.forEach(s=>{const st=historyData()[date]?.[s.roll];if(st==="present")months[month].present++;if(st==="absent")months[month].absent++})});
-  Object.keys(months).sort().forEach(m=>{const x=months[m],total=x.present+x.absent;rows.push([m,x.present,x.absent,total,total?(x.present/total*100).toFixed(1)+"%":"0%"])});
- }else if(type==="student"){
-  title="Individual Student Attendance Report";headers=["Roll","Name","Department","Semester","Section","Present","Absent","Total","Attendance %"];
-  group.forEach(s=>{let p=0,a=0;dates.forEach(d=>{const st=historyData()[d]?.[s.roll];if(st==="present")p++;if(st==="absent")a++});const total=p+a;rows.push([s.roll,s.name,s.department,s.semester,s.section,p,a,total,total?(p/total*100).toFixed(1)+"%":"No data"])});
- }else{
-  const isDept=type==="department";title=isDept?"Department-wise Attendance Report":"Semester-wise Attendance Report";
-  headers=[isDept?"Department":"Semester","Students","Present","Absent","Total Records","Attendance %"];
-  const groups={};
-  group.forEach(s=>{const key=isDept?s.department:"Semester "+s.semester;if(!groups[key])groups[key]={students:new Set(),present:0,absent:0};groups[key].students.add(s.roll);dates.forEach(d=>{const st=historyData()[d]?.[s.roll];if(st==="present")groups[key].present++;if(st==="absent")groups[key].absent++})});
-  Object.keys(groups).sort().forEach(key=>{const g=groups[key],total=g.present+g.absent;rows.push([key,g.students.size,g.present,g.absent,total,total?(g.present/total*100).toFixed(1)+"%":"0%"])});
- }
- currentReportHeaders=headers;currentReportRows=rows;
- document.getElementById("reportOutput").innerHTML=`<div class="report-title"><h2>${title}</h2><span class="muted">${range.from||"All dates"} to ${range.to||"Latest date"}</span></div>${reportSummaryHTML(totals,group.length,dates.length)}${renderReportTable(headers,rows)}<p class="muted" style="font-size:12px">Report generated from attendance records saved in this browser.</p>`;
-}
-function exportReport(){
- if(!currentReportRows.length){alert("Please generate a report with records before downloading.");return}
- downloadCSV([currentReportHeaders,...currentReportRows],"TQM_Advanced_Attendance_Report.csv");
-}
-function printReport(){
- if(!currentReportRows.length){alert("Please generate a report before printing.");return}
- window.print();
-}
-function resetReport(){
- ["reportFrom","reportDepartment","reportSemester","reportStudent"].forEach(id=>document.getElementById(id).value="");
- document.getElementById("reportTo").value=new Date().toISOString().slice(0,10);
- document.getElementById("reportType").value="date";
- currentReportRows=[];currentReportHeaders=[];
- document.getElementById("reportOutput").innerHTML='<div class="empty">Choose your report filters and click Generate Report.</div>';
-}
-function init(){
- const date=new Date().toISOString().slice(0,10);
- document.getElementById("attendanceDate").value=date;
- document.getElementById("reportTo").value=date;
- loadStudents();
- if(localStorage.getItem(THEME_KEY)==="dark")document.body.classList.add("dark");
- updateFilters();renderTable();
-}
-init();
 </script>
 </body>
 </html>
