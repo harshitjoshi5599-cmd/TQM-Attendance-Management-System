@@ -284,10 +284,13 @@ const d=new Date();
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
+/* FIXED DATE VALIDATION: Uses local date components, not UTC conversion. */
 function validDate(v){
-if(!/^\d{4}-\d{2}-\d{2}$/.test(v||""))return false;
-const d=new Date(v+"T00:00:00");
-return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;
+if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+const parts=v.split("-").map(Number);
+const year=parts[0],month=parts[1],day=parts[2];
+const d=new Date(year,month-1,day);
+return d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day;
 }
 
 function escapeHTML(v){
@@ -323,8 +326,6 @@ if(Array.isArray(legacy))saved=legacy;
 }catch(e){}
 }
 
-/* Start with the 25 standard students, then overlay saved records.
-   This adds missing students without deleting existing student details. */
 const map=new Map();
 defaultStudents.forEach(s=>map.set(String(s.roll),{...s}));
 
@@ -371,7 +372,10 @@ function statusForDate(roll,date){return history[date]?.[roll]||"not marked"}
 
 function setStatus(roll,status,date){
 if(!requireEdit())return;
-if(!["present","absent","not marked"].includes(status)||!validDate(date))return;
+if(!["present","absent","not marked"].includes(status)||!validDate(date)){
+alert("Select a valid date.");
+return;
+}
 if(!students.some(s=>s.roll===roll))return;
 if(!history[date])history[date]={};
 if(status==="not marked")delete history[date][roll];
@@ -469,7 +473,7 @@ function bulkMark(status){
 if(!requireEdit())return;
 const selected=[...document.querySelectorAll(".bulk-check:checked")].map(c=>c.value);
 if(!selected.length){alert("Select at least one student.");return}
-const date=document.getElementById("attendanceDate").value||today();
+const date=document.getElementById("attendanceDate").value;
 if(!validDate(date)){alert("Select a valid date.");return}
 if(!history[date])history[date]={};
 selected.forEach(r=>{if(students.some(s=>s.roll===r))history[date][r]=status});
